@@ -64,7 +64,7 @@ public class Pants extends Clothes {
     /**
      * Повертає рядок для збереження у файл: поля одягу з {@link Clothes#toFileString()}
      * і через {@code "; "} довжину штанин.
-     * @return рядок із типом, базовими полями й довжину штанин
+     * @return рядок із типом, базовими полями й довжиною штанин
      */
     @Override
     public String toFileString(){

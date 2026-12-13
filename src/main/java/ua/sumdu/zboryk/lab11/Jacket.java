@@ -60,7 +60,7 @@ public class Jacket extends Clothes {
     /**
      * Повертає рядок для збереження у файл: поля одягу з {@link Clothes#toFileString()}
      * і через {@code "; "} наявність капюшона.
-     * @return рядок із типом, базовими полями й наявність капюшона
+     * @return рядок із типом, базовими полями й наявністю капюшона
      */
     @Override
     public String toFileString(){
