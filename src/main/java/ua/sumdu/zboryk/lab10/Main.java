@@ -12,7 +12,8 @@ import java.util.function.Function;
 /**
  * Консольний драйвер програми: меню для створення об'єктів ієрархії одягу
  * ({@link Clothes}, {@link Pants}, {@link Shirts}, {@link Jacket}, {@link Dress})
- * та виведення всіх створених об'єктів із єдиного списку з обробкою некоректного введення.
+ * та виведення всіх створених об'єктів із єдиного списку з обробкою некоректного введення,
+ * а також пошук об'єктів у списку за типом, брендом, діапазоном ціни або розміром.
  * Під час запуску користувач обирає формат даних (TXT або JSON), список заповнюється з файлу
  * {@value #FILE_NAME} або {@value #JSON_FILE_NAME}, а під час завершення роботи його вміст
  * записується в той самий файл.
@@ -33,6 +34,10 @@ public class Main {
      */
     static final String[] BASE_FIELDS = {"type", "name", "material", "brand", "sexType", "size", "price", "quantity"};
 
+    /**
+     * Назви класів одягу в тому порядку, в якому типи показуються в меню пошуку за типом:
+     * номер пункту {@code n} відповідає елементу {@code TYPE_NAMES[n - 1]}.
+     */
     static final String[] TYPE_NAMES = {"Clothes", "Pants", "Shirts", "Jacket", "Dress"};
 
     /**
@@ -63,18 +68,25 @@ public class Main {
         return num;
     }
 
-    static double readPrice(Scanner scanner, String prompt){
-        while (true){
+    /**
+     * Зчитує з клавіатури ціну для пошуку за діапазоном. Нечислове введення, від'ємне значення
+     * та {@code NaN} повідомляються користувачу, а запит повторюється.
+     *
+     * @param scanner сканер, з якого читається введення
+     * @param prompt  підказка, що виводиться перед введенням
+     * @return введена ціна, не менша за 0
+     */
+    static double readPrice(Scanner scanner, String prompt) {
+        while (true) {
             try {
                 System.out.print(prompt);
                 double num = Double.parseDouble(scanner.nextLine().trim());
-                if (num <0 || Double.isNaN(num)){
+                if (num < 0 || Double.isNaN(num)) {
                     System.out.println("Помилка! Ціна не може бути від'ємною!");
                     continue;
                 }
                 return num;
-            }
-            catch (NumberFormatException e){
+            } catch (NumberFormatException e) {
                 System.out.println("Помилка! Введіть числове значення (через крапку)!");
             }
         }
@@ -572,7 +584,13 @@ public class Main {
         return res;
     }
 
-    static void printResults(ArrayList<Clothes> found){
+    /**
+     * Виводить результат пошуку: кількість знайдених об'єктів і кожен об'єкт з номером
+     * або повідомлення, що жоден об'єкт не відповідає умовам пошуку.
+     *
+     * @param found список знайдених об'єктів
+     */
+    static void printResults(ArrayList<Clothes> found) {
         if (found.isEmpty()) {
             System.out.println("Жоден об'єкт не відповідає умовам пошуку.");
             return;
@@ -583,50 +601,94 @@ public class Main {
         }
     }
 
-    static ArrayList<Clothes> searchByBrand(ArrayList<Clothes> clothes, String brand){
+    /**
+     * Шукає одяг заданого бренду без урахування регістру та пробілів на початку й у кінці.
+     * Список {@code clothes} не змінюється: знайдені об'єкти додаються в новий список.
+     *
+     * @param clothes список, у якому виконується пошук
+     * @param brand   бренд для пошуку
+     * @return новий список з усіма знайденими об'єктами (порожній, якщо збігів немає)
+     */
+    static ArrayList<Clothes> searchByBrand(ArrayList<Clothes> clothes, String brand) {
         ArrayList<Clothes> found = new ArrayList<>();
-        for (int i = 0; i < clothes.size(); i += 1){
+        for (int i = 0; i < clothes.size(); i += 1) {
             Clothes item = clothes.get(i);
-            if (item.getBrand().equalsIgnoreCase(brand.trim())){
+            if (item.getBrand().equalsIgnoreCase(brand.trim())) {
                 found.add(item);
             }
         }
         return found;
     }
 
-    static ArrayList<Clothes> searchByType(ArrayList<Clothes> clothes, String typeName){
+    /**
+     * Шукає одяг заданого типу. Тип порівнюється з точною назвою класу об'єкта, тому
+     * під час пошуку {@code Clothes} нащадки (штани, куртки тощо) не потрапляють у результат.
+     * Список {@code clothes} не змінюється: знайдені об'єкти додаються в новий список.
+     *
+     * @param clothes  список, у якому виконується пошук
+     * @param typeName назва класу ({@code Clothes}, {@code Pants}, {@code Shirts}, {@code Jacket} або {@code Dress})
+     * @return новий список з усіма знайденими об'єктами (порожній, якщо збігів немає)
+     */
+    static ArrayList<Clothes> searchByType(ArrayList<Clothes> clothes, String typeName) {
         ArrayList<Clothes> found = new ArrayList<>();
-        for (int i = 0; i < clothes.size(); i += 1){
+        for (int i = 0; i < clothes.size(); i += 1) {
             Clothes item = clothes.get(i);
-            if (Objects.equals(typeName, item.getClass().getSimpleName())){
+            if (Objects.equals(typeName, item.getClass().getSimpleName())) {
                 found.add(item);
             }
         }
         return found;
     }
 
-    static ArrayList<Clothes> searchByPrice(ArrayList<Clothes> clothes, double min, double max){
+    /**
+     * Шукає одяг, ціна якого лежить у діапазоні від {@code min} до {@code max} включно.
+     * Список {@code clothes} не змінюється: знайдені об'єкти додаються в новий список.
+     *
+     * @param clothes список, у якому виконується пошук
+     * @param min     мінімальна ціна
+     * @param max     максимальна ціна
+     * @return новий список з усіма знайденими об'єктами (порожній, якщо збігів немає)
+     */
+    static ArrayList<Clothes> searchByPrice(ArrayList<Clothes> clothes, double min, double max) {
         ArrayList<Clothes> found = new ArrayList<>();
-        for (int i = 0; i < clothes.size(); i += 1){
+        for (int i = 0; i < clothes.size(); i += 1) {
             Clothes item = clothes.get(i);
-            if (item.getPrice() >= min && item.getPrice() <= max){
+            if (item.getPrice() >= min && item.getPrice() <= max) {
                 found.add(item);
             }
         }
         return found;
     }
 
-    static ArrayList<Clothes> searchBySize(ArrayList<Clothes> clothes, ClothingSize size){
+    /**
+     * Шукає одяг заданого розміру. Значення перерахування порівнюються через {@code ==},
+     * бо кожна константа {@link ClothingSize} існує в одному екземплярі.
+     * Список {@code clothes} не змінюється: знайдені об'єкти додаються в новий список.
+     *
+     * @param clothes список, у якому виконується пошук
+     * @param size    розмір для пошуку
+     * @return новий список з усіма знайденими об'єктами (порожній, якщо збігів немає)
+     */
+    static ArrayList<Clothes> searchBySize(ArrayList<Clothes> clothes, ClothingSize size) {
         ArrayList<Clothes> found = new ArrayList<>();
-        for (int i = 0; i < clothes.size(); i += 1){
+        for (int i = 0; i < clothes.size(); i += 1) {
             Clothes item = clothes.get(i);
-            if (item.getSize() == size){
+            if (item.getSize() == size) {
                 found.add(item);
             }
         }
         return found;
     }
 
+    /**
+     * Підменю пошуку: показує критерії (тип, бренд, діапазон ціни, розмір), зчитує значення
+     * вибраного критерію, викликає відповідний метод пошуку й виводить результат.
+     * Повторюється, доки користувач не вибере повернення до головного меню.
+     * Якщо список порожній, підменю не відкривається.
+     *
+     * @param scanner сканер, з якого читається введення
+     * @param clothes список об'єктів, у якому виконується пошук
+     */
     static void searchMenu(Scanner scanner, ArrayList<Clothes> clothes) {
         if (clothes.isEmpty()) {
             System.out.println("Список порожній! Шукати немає серед чого. Спершу створіть об'єкт (пункт 2).");
@@ -657,7 +719,7 @@ public class Main {
                     System.out.println("5. Сукня");
                     System.out.print("Ваш вибір: ");
                     int choice2 = readNumber(scanner, 1, 5);
-                    printResults(searchByType(clothes, TYPE_NAMES[choice2-1]));
+                    printResults(searchByType(clothes, TYPE_NAMES[choice2 - 1]));
                     break;
                 case 2:
                     System.out.print("Введіть бренд: ");
@@ -680,7 +742,7 @@ public class Main {
                     }
                     System.out.print("Ваш вибір: ");
                     int choice3 = readNumber(scanner, 1, ClothingSize.values().length);
-                    printResults(searchBySize(clothes, ClothingSize.values()[choice3-1]));
+                    printResults(searchBySize(clothes, ClothingSize.values()[choice3 - 1]));
                     break;
             }
         }
