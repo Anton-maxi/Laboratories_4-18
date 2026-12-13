@@ -553,6 +553,32 @@ public class Main {
         return res;
     }
 
+    static void printResults(ArrayList<Clothes> found){
+        if (found.isEmpty()) {
+            System.out.println("Жоден об'єкт не відповідає умовам пошуку.");
+            return;
+        }
+        System.out.println("Знайдено об'єктів: " + found.size());
+        for (int i = 0; i < found.size(); i += 1) {
+            System.out.println((i + 1) + ". " + found.get(i));
+        }
+    }
+
+    static ArrayList<Clothes> searchByBrand(ArrayList<Clothes> clothes, String brand){
+        ArrayList<Clothes> found = new ArrayList<>();
+        for (int i = 0; i < clothes.size(); i += 1){
+            Clothes item = clothes.get(i);
+            if (item.getBrand().equalsIgnoreCase(brand.trim())){
+                found.add(item);
+            }
+        }
+        return found;
+    }
+
+
+
+
+
     static void searchMenu(Scanner scanner, ArrayList<Clothes> clothes) {
         if (clothes.isEmpty()) {
             System.out.println("Список порожній! Шукати немає серед чого. Спершу створіть об'єкт (пункт 2).");
@@ -573,11 +599,13 @@ public class Main {
             if (choice == 5) {
                 return;
             }
-            ;
             switch (choice) {
                 case 1:
                     break;
                 case 2:
+                    System.out.print("Введіть бренд: ");
+                    String brand = scanner.nextLine();
+                    printResults(searchByBrand(clothes, brand));
                     break;
                 case 3:
                     break;
@@ -585,14 +613,6 @@ public class Main {
                     break;
             }
         }
-        // 1. якщо список порожній: вивести повідомлення і return
-        //    (шукати немає серед чого; дивись, як це зроблено в case 3 головного меню)
-        // 2. нескінченний цикл, як у main:
-        //    2.1 вивести рамку підменю (готові рядки нижче)
-        //    2.2 "Ваш вибір: " і readNumber від 1 до 5
-        //    2.3 якщо 5: return (вихід з методу = повернення в головне меню)
-        //    2.4 switch за вибором: case 1..4 поки порожні, кожен з break;
-        //        методи пошуку додамо на кроці 4
     }
 
     /**
