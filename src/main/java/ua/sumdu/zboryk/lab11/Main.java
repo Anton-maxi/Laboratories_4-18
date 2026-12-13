@@ -218,7 +218,6 @@ public class Main {
         readEnumField(scanner, "Стать:", Gender.values(), item::setSexType);
         readStringField(scanner, "Бренд: ", item::setBrand);
         readNumberField(scanner, "Ціна (через крапку): ", Double::parseDouble, item::setPrice);
-        readNumberField(scanner, "Кількість: ", Integer::parseInt, item::setQuantity);
     }
 
     /**
@@ -348,8 +347,7 @@ public class Main {
                                     itemFiled[3],
                                     convertEnum(itemFiled[4], Gender.values()),
                                     Double.parseDouble(itemFiled[5]),
-                                    itemFiled[6],
-                                    Integer.parseInt(itemFiled[7])
+                                    itemFiled[6]
                             );
                             res.add(item_cl);
                             break;
@@ -368,7 +366,6 @@ public class Main {
                                     convertEnum(itemFiled[4], Gender.values()),
                                     Double.parseDouble(itemFiled[5]),
                                     itemFiled[6],
-                                    Integer.parseInt(itemFiled[7]),
                                     Boolean.parseBoolean(itemFiled[8])
                             );
                             res.add(item_ja);
@@ -385,7 +382,6 @@ public class Main {
                                     convertEnum(itemFiled[4], Gender.values()),
                                     Double.parseDouble(itemFiled[5]),
                                     itemFiled[6],
-                                    Integer.parseInt(itemFiled[7]),
                                     Double.parseDouble(itemFiled[8])
                             );
                             res.add(item_pan);
@@ -402,7 +398,6 @@ public class Main {
                                     convertEnum(itemFiled[4], Gender.values()),
                                     Double.parseDouble(itemFiled[5]),
                                     itemFiled[6],
-                                    Integer.parseInt(itemFiled[7]),
                                     Integer.parseInt(itemFiled[8])
                             );
                             res.add(item_sh);
@@ -419,7 +414,6 @@ public class Main {
                                     convertEnum(itemFiled[4], Gender.values()),
                                     Double.parseDouble(itemFiled[5]),
                                     itemFiled[6],
-                                    Integer.parseInt(itemFiled[7]),
                                     Integer.parseInt(itemFiled[8])
                             );
                             res.add(item_dr);
@@ -501,8 +495,7 @@ public class Main {
                                     obj.get("material").getAsString(),
                                     Gender.valueOf(obj.get("sexType").getAsString()),
                                     obj.get("price").getAsDouble(),
-                                    obj.get("brand").getAsString(),
-                                    readInt(obj, "quantity")
+                                    obj.get("brand").getAsString()
                             );
                             res.add(item_cl);
                             break;
@@ -518,7 +511,6 @@ public class Main {
                                     Gender.valueOf(obj.get("sexType").getAsString()),
                                     obj.get("price").getAsDouble(),
                                     obj.get("brand").getAsString(),
-                                    readInt(obj, "quantity"),
                                     obj.get("hasHood").getAsBoolean()
                             );
                             res.add(item_ja);
@@ -532,7 +524,6 @@ public class Main {
                                     Gender.valueOf(obj.get("sexType").getAsString()),
                                     obj.get("price").getAsDouble(),
                                     obj.get("brand").getAsString(),
-                                    readInt(obj, "quantity"),
                                     obj.get("length").getAsDouble()
                             );
                             res.add(item_pan);
@@ -546,7 +537,6 @@ public class Main {
                                     Gender.valueOf(obj.get("sexType").getAsString()),
                                     obj.get("price").getAsDouble(),
                                     obj.get("brand").getAsString(),
-                                    readInt(obj, "quantity"),
                                     readInt(obj, "sleeveLength")
                             );
                             res.add(item_sh);
@@ -560,7 +550,6 @@ public class Main {
                                     Gender.valueOf(obj.get("sexType").getAsString()),
                                     obj.get("price").getAsDouble(),
                                     obj.get("brand").getAsString(),
-                                    readInt(obj, "quantity"),
                                     readInt(obj, "length")
                             );
                             res.add(item_dr);

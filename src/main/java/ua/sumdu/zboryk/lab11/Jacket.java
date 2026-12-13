@@ -23,13 +23,12 @@ public class Jacket extends Clothes {
      * @param sexType  стать, не {@code null}
      * @param price    ціна, більша за 0
      * @param brand    бренд, не {@code null} і не порожній
-     * @param quantity кількість на складі, не менша за 0
      * @param hasHood  {@code true}, якщо в куртки є капюшон
      * @throws InvalidClothesDataException якщо будь-яке базове значення некоректне
      */
     public Jacket(String name, ClothingSize size, String material, Gender sexType,
-                  double price, String brand, int quantity, boolean hasHood) {
-        super(name, size, material, sexType, price, brand, quantity);
+                  double price, String brand, boolean hasHood) {
+        super(name, size, material, sexType, price, brand);
         this.hasHood=hasHood;
     }
 

@@ -3,7 +3,7 @@ package ua.sumdu.zboryk.lab11;
 import java.util.Objects;
 
 /**
- * Одяг із назвою, розміром, матеріалом, статтю, ціною, брендом і кількістю на складі.
+ * Одяг із назвою, розміром, матеріалом, статтю, ціною та брендом.
  * Усі значення перевіряються в сетерах, а конструктор із параметрами використовує
  * ті самі сетери, тому правила валідації задані в одному місці.
  */
@@ -12,7 +12,6 @@ public class Clothes {
     private Gender sexType;
     private ClothingSize size;
     private double price;
-    private int quantity;
 
     /**
      * Створює одяг із перевіркою всіх значень.
@@ -22,22 +21,20 @@ public class Clothes {
      * @param sexType  стать, не {@code null}
      * @param price    ціна, більша за 0
      * @param brand    бренд, не {@code null} і не порожній
-     * @param quantity кількість на складі, не менша за 0
      * @throws InvalidClothesDataException якщо будь-яке значення некоректне
      */
-    public Clothes(String name, ClothingSize size, String material, Gender sexType, double price, String brand, int quantity){
+    public Clothes(String name, ClothingSize size, String material, Gender sexType, double price, String brand){
         setMaterial(material);
         setBrand(brand);
         setName(name);
         setPrice(price);
-        setQuantity(quantity);
         setSexType(sexType);
         setSize(size);
     }
 
     /**
      * Створює одяг зі значеннями за замовчуванням: назва, матеріал і бренд мають значення
-     * {@code "none"}, стать {@code UNISEX}, розмір {@code M}, а ціна й кількість дорівнюють 0.
+     * {@code "none"}, стать {@code UNISEX}, розмір {@code M}, а ціна дорівнює 0.
      */
     public Clothes(){
         this.material = "none";
@@ -46,7 +43,6 @@ public class Clothes {
         this.sexType = Gender.UNISEX;
         this.size = ClothingSize.M;
         this.brand = "none";
-        this.quantity = 0;
     }
 
     /**
@@ -62,7 +58,6 @@ public class Clothes {
         setBrand(other.getBrand());
         setName(other.getName());
         this.price = other.getPrice();
-        setQuantity(other.getQuantity());
         setSexType(other.getSexType());
         setSize(other.getSize());
     }
@@ -107,11 +102,6 @@ public class Clothes {
         return size;
     }
 
-    /**
-     * Повертає кількість на складі.
-     * @return кількість
-     */
-    public int getQuantity() { return quantity; }
 
     /**
      * Повертає бренд.
@@ -201,34 +191,22 @@ public class Clothes {
     }
 
     /**
-     * Задає кількість на складі.
-     * @param quantity кількість, не менша за 0
-     * @throws InvalidClothesDataException якщо кількість від'ємна
-     */
-    public void setQuantity(int quantity) {
-        if (quantity < 0){
-            throw new InvalidClothesDataException("Кількість не може бути від'ємною");
-        }
-        this.quantity = quantity;
-    }
-
-    /**
      * Повертає текстове подання об'єкта з усіма полями.
-     * @return рядок із назвою, матеріалом, статтю, розміром, ціною, брендом і кількістю
+     * @return рядок із назвою, матеріалом, статтю, розміром, ціною і брендом
      */
     @Override
     public String toString() {
-        return getClass().getSimpleName()+": "+"\nname='"+name+"'\nmaterial='"+material+"'\nsexType='"+sexType.getDisplayName()+"'\nsize='"+size.getDisplayName()+"'\nprice='"+price+"'\nbrand='"+brand+"'\nquantity='"+quantity+"'";
+        return getClass().getSimpleName()+": "+"\nname='"+name+"'\nmaterial='"+material+"'\nsexType='"+sexType.getDisplayName()+"'\nsize='"+size.getDisplayName()+"'\nprice='"+price+"'\nbrand='"+brand+"'";
     }
 
     /**
      * Повертає рядок для збереження у файл: тип і всі поля через {@code "; "}.
      * Розмір і стать записуються назвами для виведення, тому рядок можна прочитати назад
      * методом {@link Main#loadFromFile(String)}.
-     * @return рядок у форматі {@code Тип; Назва; Розмір; Матеріал; Стать; Ціна; Бренд; Кількість}
+     * @return рядок у форматі {@code Тип; Назва; Розмір; Матеріал; Стать; Ціна; Бренд}
      */
     public String toFileString(){
-        return getClass().getSimpleName()+"; "+name+"; "+ size.getDisplayName()+ "; "+ material+"; "+ sexType.getDisplayName()+"; "+price+"; "+brand+"; "+quantity;
+        return getClass().getSimpleName()+"; "+name+"; "+ size.getDisplayName()+ "; "+ material+"; "+ sexType.getDisplayName()+"; "+price+"; "+brand;
     }
 
     /**
@@ -241,7 +219,7 @@ public class Clothes {
         if (this==obj) return true;
         if (obj==null || getClass() != obj.getClass()) return false;
         Clothes clothes = (Clothes) obj;
-        if (Objects.equals(name, clothes.name) && Objects.equals(material, clothes.material) && Objects.equals(sexType, clothes.sexType) && Objects.equals(size, clothes.size) && Double.compare(price, clothes.price) == 0 && Objects.equals(brand, clothes.brand) && quantity == clothes.quantity) return true;
+        if (Objects.equals(name, clothes.name) && Objects.equals(material, clothes.material) && Objects.equals(sexType, clothes.sexType) && Objects.equals(size, clothes.size) && Double.compare(price, clothes.price) == 0 && Objects.equals(brand, clothes.brand)) return true;
         return false;
     }
 }

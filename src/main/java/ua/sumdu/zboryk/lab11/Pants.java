@@ -23,13 +23,12 @@ public class Pants extends Clothes {
      * @param sexType  стать, не {@code null}
      * @param price    ціна, більша за 0
      * @param brand    бренд, не {@code null} і не порожній
-     * @param quantity кількість на складі, не менша за 0
      * @param length   довжина штанин у см, більша за 0
      * @throws InvalidClothesDataException якщо будь-яке значення некоректне
      */
     public Pants(String name, ClothingSize size, String material, Gender sexType,
-                 double price, String brand, int quantity, double length) {
-        super(name, size, material, sexType, price, brand, quantity);
+                 double price, String brand, double length) {
+        super(name, size, material, sexType, price, brand);
         setLength(length);
     }
 
