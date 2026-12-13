@@ -36,6 +36,7 @@ public class Main {
     /**
      * Зчитує з клавіатури ціле число із заданого діапазону (пункт меню).
      * Запит повторюється, доки введення не стане коректним.
+     *
      * @param scanner сканер, з якого читається введення
      * @param min     найменше допустиме значення
      * @param max     найбільше допустиме значення
@@ -48,8 +49,8 @@ public class Main {
             try {
                 strNum = scanner.nextLine();
                 num = Integer.parseInt(strNum.trim());
-                if (num < min || num > max){
-                    System.out.print("Помилка! Введіть ціле число в діапазоні "+min+"-"+max+" (включно): ");
+                if (num < min || num > max) {
+                    System.out.print("Помилка! Введіть ціле число в діапазоні " + min + "-" + max + " (включно): ");
                     continue;
                 }
                 break;
@@ -63,19 +64,19 @@ public class Main {
     /**
      * Зчитує рядок і передає його сетеру. Якщо сетер кидає
      * {@link InvalidClothesDataException}, виводить повідомлення й повторює запит.
+     *
      * @param scanner сканер, з якого читається введення
      * @param prompt  підказка, що виводиться перед введенням
      * @param setter  сетер поля, який приймає введений рядок
      */
-    static void readStringField(Scanner scanner, String prompt, Consumer<String> setter){
-        while (true){
+    static void readStringField(Scanner scanner, String prompt, Consumer<String> setter) {
+        while (true) {
             System.out.print(prompt);
             String line = scanner.nextLine();
             try {
                 setter.accept(line);
                 break;
-            }
-            catch (InvalidClothesDataException e){
+            } catch (InvalidClothesDataException e) {
                 System.out.println(e.getMessage());
             }
         }
@@ -85,25 +86,25 @@ public class Main {
      * Показує вибір «Так» або «Ні», зчитує номер вибраного варіанта й передає
      * відповідне значення сетеру. Некоректне введення повідомляється користувачу,
      * а запит повторюється.
+     *
      * @param scanner сканер, з якого читається введення
      * @param prompt  підказка, що виводиться перед варіантами
      * @param setter  сетер булевого поля, який приймає вибране значення
      */
-    static void readBooleanField(Scanner scanner, String prompt, Consumer<Boolean> setter){
-        while (true){
+    static void readBooleanField(Scanner scanner, String prompt, Consumer<Boolean> setter) {
+        while (true) {
             System.out.println(prompt);
             System.out.println("1. Так");
             System.out.println("2. Ні");
             System.out.print("Ваш вибір: ");
             int choice = readNumber(scanner, 1, 2);
             boolean hasHood;
-            if(choice==1) hasHood=true;
-            else hasHood=false;
+            if (choice == 1) hasHood = true;
+            else hasHood = false;
             try {
                 setter.accept(hasHood);
                 break;
-            }
-            catch (InvalidClothesDataException e){
+            } catch (InvalidClothesDataException e) {
                 System.out.println(e.getMessage());
             }
         }
@@ -113,6 +114,7 @@ public class Main {
      * Показує нумерований список значень перерахування, зчитує номер вибраного значення
      * й передає його сетеру. Нечислове введення та номер поза списком повідомляються
      * користувачу, а запит повторюється.
+     *
      * @param scanner сканер, з якого читається введення
      * @param prompt  підказка, що виводиться перед списком
      * @param values  масив значень перерахування для вибору (результат {@code values()})
@@ -120,25 +122,23 @@ public class Main {
      * @param <E>     тип перерахування
      */
     static <E extends Enum<E>> void readEnumField(Scanner scanner, String prompt, E[] values, Consumer<E> setter) {
-        while (true){
+        while (true) {
             System.out.println(prompt);
-            for(int i=0; i< values.length; i+=1){
-                System.out.println((i+1)+". "+values[i]);
+            for (int i = 0; i < values.length; i += 1) {
+                System.out.println((i + 1) + ". " + values[i]);
             }
             String line = scanner.nextLine();
             try {
-                int num=Integer.parseInt(line.trim());
-                if (num<1 || num> values.length){
-                    System.out.println("Помилка! Введіть числове значення від 1 до "+values.length+"!");
+                int num = Integer.parseInt(line.trim());
+                if (num < 1 || num > values.length) {
+                    System.out.println("Помилка! Введіть числове значення від 1 до " + values.length + "!");
                     continue;
                 }
                 setter.accept(values[num - 1]);
                 break;
-            }
-            catch (InvalidClothesDataException e){
+            } catch (InvalidClothesDataException e) {
                 System.out.println(e.getMessage());
-            }
-            catch (NumberFormatException e){
+            } catch (NumberFormatException e) {
                 System.out.println("Помилка! Введіть числове значення!");
             }
         }
@@ -147,24 +147,23 @@ public class Main {
     /**
      * Зчитує число, перетворює його за допомогою парсера й передає сетеру. Нечислове
      * введення та значення, відхилені сетером, повідомляються користувачу, а запит повторюється.
+     *
      * @param scanner сканер, з якого читається введення
      * @param prompt  підказка, що виводиться перед введенням
      * @param parser  функція перетворення рядка на число
      * @param setter  сетер поля, який приймає число
      * @param <T>     числовий тип значення
      */
-    static <T extends Number> void readNumberField(Scanner scanner, String prompt, Function<String, T> parser, Consumer<T> setter){
-        while (true){
+    static <T extends Number> void readNumberField(Scanner scanner, String prompt, Function<String, T> parser, Consumer<T> setter) {
+        while (true) {
             System.out.print(prompt);
             String line = scanner.nextLine();
             try {
                 setter.accept(parser.apply(line.trim()));
                 break;
-            }
-            catch (InvalidClothesDataException e){
+            } catch (InvalidClothesDataException e) {
                 System.out.println(e.getMessage());
-            }
-            catch (NumberFormatException e){
+            } catch (NumberFormatException e) {
                 System.out.println("Помилка! Введіть числове значення!");
             }
         }
@@ -174,13 +173,14 @@ public class Main {
     /**
      * Зчитує з клавіатури властивості, спільні для всього одягу, і задає їх об'єкту.
      * Працює з будь-яким нащадком {@link Clothes}.
+     *
      * @param scanner сканер, з якого читається введення
      * @param item    об'єкт, якому задаються властивості
      * @param name    назва типу одягу для підказки
      * @param count   порядковий номер об'єкта для підказки
      */
-    static void basicField(Scanner scanner, Clothes item, String name, int count){
-        System.out.print("Введіть властивості для "+name+" "+count+":\n");
+    static void basicField(Scanner scanner, Clothes item, String name, int count) {
+        System.out.print("Введіть властивості для " + name + " " + count + ":\n");
         readStringField(scanner, "Назва: ", item::setName);
         readStringField(scanner, "Матеріал: ", item::setMaterial);
         readEnumField(scanner, "Розмір:", ClothingSize.values(), item::setSize);
@@ -192,15 +192,16 @@ public class Main {
 
     /**
      * Питає користувача, чи зберегти щойно введений об'єкт у список.
+     *
      * @param scanner сканер, з якого читається введення
      * @return {@code true}, якщо користувач вибрав «Так»
      */
-    static boolean isSave(Scanner scanner){
+    static boolean isSave(Scanner scanner) {
         System.out.println("Зберегти цей об'єкт?");
         System.out.println("1. Так");
         System.out.println("2. Ні");
         System.out.print("Ваш вибір: ");
-        if(readNumber(scanner, 1, 2)==1) return true;
+        if (readNumber(scanner, 1, 2) == 1) return true;
         return false;
     }
 
@@ -209,21 +210,22 @@ public class Main {
      * і по одному рядку {@link Clothes#toFileString()} на кожен об'єкт списку.
      * Попередній вміст файлу замінюється. Після успішного запису виводить кількість
      * збережених об'єктів, а в разі помилки введення-виведення виводить повідомлення про неї.
-     * @param clothes список об'єктів для збереження
+     *
+     * @param clothes  список об'єктів для збереження
      * @param fileName назва файлу
      */
-    static void saveToFile (ArrayList<Clothes> clothes, String fileName){
+    static void saveToFile(ArrayList<Clothes> clothes, String fileName) {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))) {
             writer.write("# Один об'єкт на рядок, поля через \"; \": Тип; Назва; Розмір; Матеріал; Стать; Ціна; Бренд; Кількість; Власне поле (у Clothes його немає).");
             writer.newLine();
             writer.write("# Типи і власне поле: Pants (довжина штанин у см, дробове), Shirts (довжина рукава у см, ціле), Jacket (капюшон: true або false), Dress (довжина у см, ціле); розмір XS, S, M, L, XL, XXL; стать Чоловіча, Жіноча або Унісекс; ціна через крапку.");
             writer.newLine();
             writer.newLine();
-            for (int i = 0; i< clothes.size(); i+=1){
+            for (int i = 0; i < clothes.size(); i += 1) {
                 writer.write(clothes.get(i).toFileString());
                 writer.newLine();
             }
-            System.out.println("Збережено: "+ clothes.size()+" об'єктів!");
+            System.out.println("Збережено: " + clothes.size() + " об'єктів!");
         } catch (IOException e) {
             System.out.println("Помилка запису: " + e.getMessage());
         }
@@ -235,39 +237,40 @@ public class Main {
      * під час читання визначається, який об'єкт створити. Попередній вміст файлу замінюється.
      * Після успішного запису виводить кількість збережених об'єктів, а в разі помилки
      * введення-виведення виводить повідомлення про неї.
-     * @param clothes список об'єктів для збереження
+     *
+     * @param clothes  список об'єктів для збереження
      * @param fileName назва файлу
      */
-    static void saveToJson (ArrayList<Clothes> clothes, String fileName){
+    static void saveToJson(ArrayList<Clothes> clothes, String fileName) {
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
         JsonArray array = new JsonArray();
         JsonObject obj;
-        for (int i=0; i<clothes.size(); i+=1){
+        for (int i = 0; i < clothes.size(); i += 1) {
             obj = gson.toJsonTree(clothes.get(i)).getAsJsonObject();
             obj.addProperty("type", clothes.get(i).getClass().getSimpleName());
             array.add(obj);
         }
         try (FileWriter writer = new FileWriter(fileName)) {
             gson.toJson(array, writer);
-            System.out.println("Збережено: "+ clothes.size()+" об'єктів!");
-        }
-        catch (IOException e) {
+            System.out.println("Збережено: " + clothes.size() + " об'єктів!");
+        } catch (IOException e) {
             System.out.println("Помилка запису: " + e.getMessage());
         }
     }
 
     /**
      * Шукає значення перерахування, назва для виведення якого ({@code toString()}) збігається з текстом.
-     * @param text текст із файлу, наприклад {@code L} або {@code Чоловіча}
+     *
+     * @param text   текст із файлу, наприклад {@code L} або {@code Чоловіча}
      * @param values масив значень перерахування для пошуку (результат {@code values()})
-     * @param <E> тип перерахування
+     * @param <E>    тип перерахування
      * @return знайдене значення
      * @throws InvalidClothesDataException якщо жодне значення не збігається з текстом
      */
-    static <E extends Enum<E>> E convertEnum (String text,  E[] values){
-        for (int i=0; i<values.length; i+=1){
-            if (Objects.equals(values[i].toString(), text)){
-             return values[i];
+    static <E extends Enum<E>> E convertEnum(String text, E[] values) {
+        for (int i = 0; i < values.length; i += 1) {
+            if (Objects.equals(values[i].toString(), text)) {
+                return values[i];
             }
         }
         throw new InvalidClothesDataException("Невідоме значення: " + text);
@@ -279,163 +282,162 @@ public class Main {
      * Рядок із невідомим типом, неправильною кількістю полів, нечисловим чи недопустимим
      * значенням пропускається з повідомленням, у якому вказано номер рядка й причину,
      * а решта файлу читається далі. Якщо файлу немає, повертається порожній список.
+     *
      * @param fileName назва файлу
      * @return список створених об'єктів (порожній, якщо файлу немає або в ньому немає коректних рядків)
      */
-    static ArrayList<Clothes> loadFromFile (String fileName){
-        ArrayList<Clothes> res=new ArrayList<>();
-        int numberReadLine=0;
-        try(BufferedReader reader = new BufferedReader(new FileReader(fileName))){
+    static ArrayList<Clothes> loadFromFile(String fileName) {
+        ArrayList<Clothes> res = new ArrayList<>();
+        int numberReadLine = 0;
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
             String line = "";
-            while (true){
-              line = reader.readLine();
-              numberReadLine+=1;
-              if (line == null) break;
-              line=line.trim();
-              if (line.isEmpty() || line.startsWith("#")){
-                  continue;
-              }
-              try{
-                  String[] itemFiled=line.split(";");
-                  for (int i=0; i<itemFiled.length; i+=1){
-                      itemFiled[i]=itemFiled[i].trim();
-                  }
-                  int expected = 0;
-                  switch (itemFiled[0]){
-                      case "Clothes":
-                          expected = 8;
-                          if (itemFiled.length!=8){
-                              throw new InvalidClothesDataException("Неправильна кількість полів для " + itemFiled[0] + ": потрібно " + expected + ", а знайдено " + itemFiled.length);
-                          }
-                          Clothes item_cl = new Clothes(
-                                  itemFiled[1],
-                                  convertEnum(itemFiled[2], ClothingSize.values()),
-                                  itemFiled[3],
-                                  convertEnum(itemFiled[4], Gender.values()),
-                                  Double.parseDouble(itemFiled[5]),
-                                  itemFiled[6],
-                                  Integer.parseInt(itemFiled[7])
-                          );
-                          res.add(item_cl);
-                          break;
-                      case "Jacket":
-                          expected = 9;
-                          if (itemFiled.length!=9){
-                              throw new InvalidClothesDataException("Неправильна кількість полів для " + itemFiled[0] + ": потрібно " + expected + ", а знайдено " + itemFiled.length);
-                          }
-                          if(!Objects.equals(itemFiled[8], "true") && !Objects.equals(itemFiled[8], "false")){
-                              throw new InvalidClothesDataException("Капюшон має бути true або false, а вказано: " + itemFiled[8]);
-                          }
-                          Jacket item_ja = new Jacket(
-                                  itemFiled[1],
-                                  convertEnum(itemFiled[2], ClothingSize.values()),
-                                  itemFiled[3],
-                                  convertEnum(itemFiled[4], Gender.values()),
-                                  Double.parseDouble(itemFiled[5]),
-                                  itemFiled[6],
-                                  Integer.parseInt(itemFiled[7]),
-                                  Boolean.parseBoolean(itemFiled[8])
-                          );
-                          res.add(item_ja);
-                          break;
-                      case "Pants":
-                          expected = 9;
-                          if (itemFiled.length!=9){
-                              throw new InvalidClothesDataException("Неправильна кількість полів для " + itemFiled[0] + ": потрібно " + expected + ", а знайдено " + itemFiled.length);
-                          }
-                          Pants item_pan = new Pants(
-                                  itemFiled[1],
-                                  convertEnum(itemFiled[2], ClothingSize.values()),
-                                  itemFiled[3],
-                                  convertEnum(itemFiled[4], Gender.values()),
-                                  Double.parseDouble(itemFiled[5]),
-                                  itemFiled[6],
-                                  Integer.parseInt(itemFiled[7]),
-                                  Double.parseDouble(itemFiled[8])
-                          );
-                          res.add(item_pan);
-                          break;
-                      case "Shirts":
-                          expected = 9;
-                          if (itemFiled.length!=9){
-                              throw new InvalidClothesDataException("Неправильна кількість полів для " + itemFiled[0] + ": потрібно " + expected + ", а знайдено " + itemFiled.length);
-                          }
-                          Shirts item_sh = new Shirts(
-                                  itemFiled[1],
-                                  convertEnum(itemFiled[2], ClothingSize.values()),
-                                  itemFiled[3],
-                                  convertEnum(itemFiled[4], Gender.values()),
-                                  Double.parseDouble(itemFiled[5]),
-                                  itemFiled[6],
-                                  Integer.parseInt(itemFiled[7]),
-                                  Integer.parseInt(itemFiled[8])
-                          );
-                          res.add(item_sh);
-                          break;
-                      case "Dress":
-                          expected = 9;
-                          if (itemFiled.length!=9){
-                              throw new InvalidClothesDataException("Неправильна кількість полів для " + itemFiled[0] + ": потрібно " + expected + ", а знайдено " + itemFiled.length);
-                          }
-                          Dress item_dr = new Dress(
-                                  itemFiled[1],
-                                  convertEnum(itemFiled[2], ClothingSize.values()),
-                                  itemFiled[3],
-                                  convertEnum(itemFiled[4], Gender.values()),
-                                  Double.parseDouble(itemFiled[5]),
-                                  itemFiled[6],
-                                  Integer.parseInt(itemFiled[7]),
-                                  Integer.parseInt(itemFiled[8])
-                          );
-                          res.add(item_dr);
-                          break;
-                      default:
-                          throw new InvalidClothesDataException("Невідомий тип: " + itemFiled[0] + " (допустимі: Clothes, Pants, Shirts, Jacket, Dress)");
-                  }
-              }
-              catch (InvalidClothesDataException e){
-                  System.out.println("Рядок "+numberReadLine+" пропущено: " + e.getMessage());
-              }
-              catch (NumberFormatException e){
-                  System.out.println("Рядок " + numberReadLine + " пропущено: очікувалось число (" + e.getMessage() + ")");
-              }
-              }
-        }
-        catch (FileNotFoundException e){
+            while (true) {
+                line = reader.readLine();
+                numberReadLine += 1;
+                if (line == null) break;
+                line = line.trim();
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+                try {
+                    String[] itemFiled = line.split(";");
+                    for (int i = 0; i < itemFiled.length; i += 1) {
+                        itemFiled[i] = itemFiled[i].trim();
+                    }
+                    int expected = 0;
+                    switch (itemFiled[0]) {
+                        case "Clothes":
+                            expected = 8;
+                            if (itemFiled.length != 8) {
+                                throw new InvalidClothesDataException("Неправильна кількість полів для " + itemFiled[0] + ": потрібно " + expected + ", а знайдено " + itemFiled.length);
+                            }
+                            Clothes item_cl = new Clothes(
+                                    itemFiled[1],
+                                    convertEnum(itemFiled[2], ClothingSize.values()),
+                                    itemFiled[3],
+                                    convertEnum(itemFiled[4], Gender.values()),
+                                    Double.parseDouble(itemFiled[5]),
+                                    itemFiled[6],
+                                    Integer.parseInt(itemFiled[7])
+                            );
+                            res.add(item_cl);
+                            break;
+                        case "Jacket":
+                            expected = 9;
+                            if (itemFiled.length != 9) {
+                                throw new InvalidClothesDataException("Неправильна кількість полів для " + itemFiled[0] + ": потрібно " + expected + ", а знайдено " + itemFiled.length);
+                            }
+                            if (!Objects.equals(itemFiled[8], "true") && !Objects.equals(itemFiled[8], "false")) {
+                                throw new InvalidClothesDataException("Капюшон має бути true або false, а вказано: " + itemFiled[8]);
+                            }
+                            Jacket item_ja = new Jacket(
+                                    itemFiled[1],
+                                    convertEnum(itemFiled[2], ClothingSize.values()),
+                                    itemFiled[3],
+                                    convertEnum(itemFiled[4], Gender.values()),
+                                    Double.parseDouble(itemFiled[5]),
+                                    itemFiled[6],
+                                    Integer.parseInt(itemFiled[7]),
+                                    Boolean.parseBoolean(itemFiled[8])
+                            );
+                            res.add(item_ja);
+                            break;
+                        case "Pants":
+                            expected = 9;
+                            if (itemFiled.length != 9) {
+                                throw new InvalidClothesDataException("Неправильна кількість полів для " + itemFiled[0] + ": потрібно " + expected + ", а знайдено " + itemFiled.length);
+                            }
+                            Pants item_pan = new Pants(
+                                    itemFiled[1],
+                                    convertEnum(itemFiled[2], ClothingSize.values()),
+                                    itemFiled[3],
+                                    convertEnum(itemFiled[4], Gender.values()),
+                                    Double.parseDouble(itemFiled[5]),
+                                    itemFiled[6],
+                                    Integer.parseInt(itemFiled[7]),
+                                    Double.parseDouble(itemFiled[8])
+                            );
+                            res.add(item_pan);
+                            break;
+                        case "Shirts":
+                            expected = 9;
+                            if (itemFiled.length != 9) {
+                                throw new InvalidClothesDataException("Неправильна кількість полів для " + itemFiled[0] + ": потрібно " + expected + ", а знайдено " + itemFiled.length);
+                            }
+                            Shirts item_sh = new Shirts(
+                                    itemFiled[1],
+                                    convertEnum(itemFiled[2], ClothingSize.values()),
+                                    itemFiled[3],
+                                    convertEnum(itemFiled[4], Gender.values()),
+                                    Double.parseDouble(itemFiled[5]),
+                                    itemFiled[6],
+                                    Integer.parseInt(itemFiled[7]),
+                                    Integer.parseInt(itemFiled[8])
+                            );
+                            res.add(item_sh);
+                            break;
+                        case "Dress":
+                            expected = 9;
+                            if (itemFiled.length != 9) {
+                                throw new InvalidClothesDataException("Неправильна кількість полів для " + itemFiled[0] + ": потрібно " + expected + ", а знайдено " + itemFiled.length);
+                            }
+                            Dress item_dr = new Dress(
+                                    itemFiled[1],
+                                    convertEnum(itemFiled[2], ClothingSize.values()),
+                                    itemFiled[3],
+                                    convertEnum(itemFiled[4], Gender.values()),
+                                    Double.parseDouble(itemFiled[5]),
+                                    itemFiled[6],
+                                    Integer.parseInt(itemFiled[7]),
+                                    Integer.parseInt(itemFiled[8])
+                            );
+                            res.add(item_dr);
+                            break;
+                        default:
+                            throw new InvalidClothesDataException("Невідомий тип: " + itemFiled[0] + " (допустимі: Clothes, Pants, Shirts, Jacket, Dress)");
+                    }
+                } catch (InvalidClothesDataException e) {
+                    System.out.println("Рядок " + numberReadLine + " пропущено: " + e.getMessage());
+                } catch (NumberFormatException e) {
+                    System.out.println("Рядок " + numberReadLine + " пропущено: очікувалось число (" + e.getMessage() + ")");
+                }
+            }
+        } catch (FileNotFoundException e) {
             System.out.println("Файл " + fileName + " не знайдено, список порожній.");
-        }
-        catch (IOException e){
-            System.out.println("Помилка: "+ e.getMessage());
+        } catch (IOException e) {
+            System.out.println("Помилка: " + e.getMessage());
         }
         return res;
     }
 
     /**
      * Перевіряє, що JSON-об'єкт містить усі вказані поля.
-     * @param obj об'єкт з файлу
+     *
+     * @param obj    об'єкт з файлу
      * @param fields назви обов'язкових полів
      * @throws InvalidClothesDataException якщо хоча б одного поля немає
      */
-    static void checkFields(JsonObject obj, String[] fields){
-        for (int i=0; i<fields.length; i+=1){
-            if (!obj.has(fields[i])){
-                throw new InvalidClothesDataException("Немає поля: "+ fields[i]);
+    static void checkFields(JsonObject obj, String[] fields) {
+        for (int i = 0; i < fields.length; i += 1) {
+            if (!obj.has(fields[i])) {
+                throw new InvalidClothesDataException("Немає поля: " + fields[i]);
             }
         }
     }
 
     /**
      * Повертає значення поля як ціле число. Дробове значення не обрізається, а вважається помилкою.
-     * @param obj об'єкт з файлу
+     *
+     * @param obj   об'єкт з файлу
      * @param field назва поля
      * @return ціле значення поля
      * @throws InvalidClothesDataException якщо значення має дробову частину
-     * @throws NumberFormatException якщо значення не є числом
+     * @throws NumberFormatException       якщо значення не є числом
      */
-    static int readInt(JsonObject obj, String field){
+    static int readInt(JsonObject obj, String field) {
         double number = obj.get(field).getAsDouble();
         int number_int = (int) number;
-        if (number != (double) number_int){
+        if (number != (double) number_int) {
             throw new InvalidClothesDataException("Поле " + field + " має бути цілим числом, а вказано: " + obj.get(field));
         }
         return number_int;
@@ -448,18 +450,19 @@ public class Main {
      * значення неправильного типу або недопустиме значення, пропускається з повідомленням,
      * у якому вказано номер елемента й причину. Якщо файлу немає або він не є коректним
      * JSON-масивом, повертається порожній список.
+     *
      * @param fileName назва файлу
      * @return список створених об'єктів
      */
-    static ArrayList<Clothes> loadFromJson (String fileName){
-        ArrayList<Clothes> res=new ArrayList<>();
-        try(FileReader reader = new FileReader(fileName)){
+    static ArrayList<Clothes> loadFromJson(String fileName) {
+        ArrayList<Clothes> res = new ArrayList<>();
+        try (FileReader reader = new FileReader(fileName)) {
             JsonArray array = JsonParser.parseReader(reader).getAsJsonArray();
-            for (int i=0; i<array.size(); i+=1){
+            for (int i = 0; i < array.size(); i += 1) {
                 try {
                     JsonObject obj = array.get(i).getAsJsonObject();
                     checkFields(obj, BASE_FIELDS);
-                    switch (obj.get("type").getAsString()){
+                    switch (obj.get("type").getAsString()) {
                         case "Clothes":
                             Clothes item_cl = new Clothes(
                                     obj.get("name").getAsString(),
@@ -474,7 +477,7 @@ public class Main {
                             break;
                         case "Jacket":
                             checkFields(obj, new String[]{"hasHood"});
-                            if(!obj.get("hasHood").getAsJsonPrimitive().isBoolean()){
+                            if (!obj.get("hasHood").getAsJsonPrimitive().isBoolean()) {
                                 throw new InvalidClothesDataException("Капюшон має бути true або false, а вказано: " + obj.get("hasHood"));
                             }
                             Jacket item_ja = new Jacket(
@@ -534,29 +537,67 @@ public class Main {
                         default:
                             throw new InvalidClothesDataException("Невідомий тип: " + obj.get("type").getAsString() + " (допустимі: Clothes, Pants, Shirts, Jacket, Dress)");
                     }
-                }
-                catch (IllegalArgumentException e){
-                    System.out.println("Елемент "+(i+1)+" пропущено: "+ e.getMessage());
-                }
-                catch (JsonParseException | IllegalStateException | UnsupportedOperationException e){
+                } catch (IllegalArgumentException e) {
+                    System.out.println("Елемент " + (i + 1) + " пропущено: " + e.getMessage());
+                } catch (JsonParseException | IllegalStateException | UnsupportedOperationException e) {
                     System.out.println("Елемент " + (i + 1) + " пропущено: значення має неправильний тип (" + e.getMessage() + ")");
                 }
             }
-        }
-        catch (FileNotFoundException e){
+        } catch (FileNotFoundException e) {
             System.out.println("Файл " + fileName + " не знайдено, список порожній.");
-        }
-        catch (IOException e){
-            System.out.println("Помилка: "+ e.getMessage());
-        }
-        catch (IllegalStateException | JsonParseException e){
-            System.out.println("Файл "+fileName+" не є коректним JSON-масивом, список порожній: "+ e.getMessage());
+        } catch (IOException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        } catch (IllegalStateException | JsonParseException e) {
+            System.out.println("Файл " + fileName + " не є коректним JSON-масивом, список порожній: " + e.getMessage());
         }
         return res;
     }
 
+    static void searchMenu(Scanner scanner, ArrayList<Clothes> clothes) {
+        if (clothes.isEmpty()) {
+            System.out.println("Список порожній! Шукати немає серед чого. Спершу створіть об'єкт (пункт 2).");
+            return;
+        }
+        while (true) {
+            System.out.println("╔══════════════════════════════════════════╗");
+            System.out.println("║              ПОШУК ОБ'ЄКТА               ║");
+            System.out.println("╠══════════════════════════════════════════╣");
+            System.out.println("║ 1. За типом одягу                        ║");
+            System.out.println("║ 2. За брендом                            ║");
+            System.out.println("║ 3. За діапазоном ціни                    ║");
+            System.out.println("║ 4. За розміром                           ║");
+            System.out.println("║ 5. Повернутися до головного меню         ║");
+            System.out.println("╚══════════════════════════════════════════╝");
+            System.out.print("Ваш вибір: ");
+            int choice = readNumber(scanner, 1, 5);
+            if (choice == 5) {
+                return;
+            }
+            ;
+            switch (choice) {
+                case 1:
+                    break;
+                case 2:
+                    break;
+                case 3:
+                    break;
+                case 4:
+                    break;
+            }
+        }
+        // 1. якщо список порожній: вивести повідомлення і return
+        //    (шукати немає серед чого; дивись, як це зроблено в case 3 головного меню)
+        // 2. нескінченний цикл, як у main:
+        //    2.1 вивести рамку підменю (готові рядки нижче)
+        //    2.2 "Ваш вибір: " і readNumber від 1 до 5
+        //    2.3 якщо 5: return (вихід з методу = повернення в головне меню)
+        //    2.4 switch за вибором: case 1..4 поки порожні, кожен з break;
+        //        методи пошуку додамо на кроці 4
+    }
+
     /**
      * Точка входу: показує меню та виконує вибрані дії, доки користувач не завершить роботу.
+     *
      * @param args аргументи командного рядка (не використовуються)
      */
     public static void main(String[] args) {
@@ -570,15 +611,14 @@ public class Main {
         System.out.print("Ваш вибір: ");
         int typeFile = readNumber(scanner, 1, 2);
         ArrayList<Clothes> clothes;
-        if (typeFile ==1){
+        if (typeFile == 1) {
             clothes = loadFromFile(FILE_NAME);
-        }
-        else{
+        } else {
             clothes = loadFromJson(JSON_FILE_NAME);
         }
-        System.out.println("Завантажено з файлу: "+clothes.size()+" об'єктів!");
+        System.out.println("Завантажено з файлу: " + clothes.size() + " об'єктів!");
         boolean run = true;
-        while (true){
+        while (true) {
             System.out.println("╔══════════════════════════════════════════╗");
             System.out.println("║              МАГАЗИН ОДЯГУ               ║");
             System.out.println("╠══════════════════════════════════════════╣");
@@ -589,8 +629,9 @@ public class Main {
             System.out.println("╚══════════════════════════════════════════╝");
             System.out.print("Ваш вибір: ");
             int choice = readNumber(scanner, 1, 4);
-            switch (choice){
+            switch (choice) {
                 case 1:
+                    searchMenu(scanner, clothes);
                     break;
                 case 2:
                     System.out.println("1. Стандартний клас - Одяг");
@@ -600,38 +641,38 @@ public class Main {
                     System.out.println("5. Сукня");
                     System.out.println("6. Вийти із створення об'єкта");
                     int type = readNumber(scanner, 1, 6);
-                    if (type==6) break;
-                    switch (type){
+                    if (type == 6) break;
+                    switch (type) {
                         case 1:
                             Clothes item_cl = new Clothes();
-                            basicField(scanner, item_cl, "Одяг", clothes.size()+1);
+                            basicField(scanner, item_cl, "Одяг", clothes.size() + 1);
                             if (!isSave(scanner)) break;
                             clothes.add(item_cl);
                             break;
                         case 2:
                             Pants item_pan = new Pants();
-                            basicField(scanner, item_pan, "Штани", clothes.size()+1);
+                            basicField(scanner, item_pan, "Штани", clothes.size() + 1);
                             readNumberField(scanner, "Довжина штанин (см): ", Double::parseDouble, item_pan::setLength);
                             if (!isSave(scanner)) break;
                             clothes.add(item_pan);
                             break;
                         case 3:
                             Shirts item_sh = new Shirts();
-                            basicField(scanner, item_sh, "Футболка", clothes.size()+1);
+                            basicField(scanner, item_sh, "Футболка", clothes.size() + 1);
                             readNumberField(scanner, "Довжина рукава (см): ", Integer::parseInt, item_sh::setSleeveLength);
                             if (!isSave(scanner)) break;
                             clothes.add(item_sh);
                             break;
                         case 4:
                             Jacket item_ja = new Jacket();
-                            basicField(scanner, item_ja, "Куртка", clothes.size()+1);
+                            basicField(scanner, item_ja, "Куртка", clothes.size() + 1);
                             readBooleanField(scanner, "З капюшоном?: ", item_ja::setHasHood);
                             if (!isSave(scanner)) break;
                             clothes.add(item_ja);
                             break;
                         case 5:
                             Dress item_dr = new Dress();
-                            basicField(scanner, item_dr, "Сукня", clothes.size()+1);
+                            basicField(scanner, item_dr, "Сукня", clothes.size() + 1);
                             readNumberField(scanner, "Довжина сукні (см): ", Integer::parseInt, item_dr::setLength);
                             if (!isSave(scanner)) break;
                             clothes.add(item_dr);
@@ -639,22 +680,22 @@ public class Main {
                     }
                     break;
                 case 3:
-                    if (clothes.isEmpty()){
+                    if (clothes.isEmpty()) {
                         System.out.println("Помилка! Список порожній!");
                         break;
                     }
                     // список типу ArrayList<Clothes>: toString() викликається у реального типу кожного
-                    for(int i=0; i< clothes.size(); i+=1){
-                        System.out.println((i+1)+". "+ clothes.get(i));
+                    for (int i = 0; i < clothes.size(); i += 1) {
+                        System.out.println((i + 1) + ". " + clothes.get(i));
                     }
                     break;
                 case 4:
-                    if (typeFile==1) saveToFile(clothes, FILE_NAME);
+                    if (typeFile == 1) saveToFile(clothes, FILE_NAME);
                     else saveToJson(clothes, JSON_FILE_NAME);
                     run = false;
                     break;
             }
-            if (!run){
+            if (!run) {
                 break;
             }
         }
