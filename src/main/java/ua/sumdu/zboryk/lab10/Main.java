@@ -63,6 +63,23 @@ public class Main {
         return num;
     }
 
+    static double readPrice(Scanner scanner, String prompt){
+        while (true){
+            try {
+                System.out.print(prompt);
+                double num = Double.parseDouble(scanner.nextLine().trim());
+                if (num <0 || Double.isNaN(num)){
+                    System.out.println("Помилка! Ціна не може бути від'ємною!");
+                    continue;
+                }
+                return num;
+            }
+            catch (NumberFormatException e){
+                System.out.println("Помилка! Введіть числове значення (через крапку)!");
+            }
+        }
+    }
+
     /**
      * Зчитує рядок і передає його сетеру. Якщо сетер кидає
      * {@link InvalidClothesDataException}, виводить повідомлення й повторює запит.
@@ -588,6 +605,17 @@ public class Main {
         return found;
     }
 
+    static ArrayList<Clothes> searchByPrice(ArrayList<Clothes> clothes, double min, double max){
+        ArrayList<Clothes> found = new ArrayList<>();
+        for (int i = 0; i < clothes.size(); i += 1){
+            Clothes item = clothes.get(i);
+            if (item.getPrice() >= min && item.getPrice() <= max){
+                found.add(item);
+            }
+        }
+        return found;
+    }
+
 
 
     static void searchMenu(Scanner scanner, ArrayList<Clothes> clothes) {
@@ -628,6 +656,13 @@ public class Main {
                     printResults(searchByBrand(clothes, brand));
                     break;
                 case 3:
+                    double min = readPrice(scanner, "Мінімальна ціна: ");
+                    double max = readPrice(scanner, "Максимальна ціна: ");
+                    if (min > max) {
+                        System.out.println("Помилка! Мінімальна ціна більша за максимальну (" + min + " > " + max + ").");
+                        break;
+                    }
+                    printResults(searchByPrice(clothes, min, max));
                     break;
                 case 4:
                     break;
