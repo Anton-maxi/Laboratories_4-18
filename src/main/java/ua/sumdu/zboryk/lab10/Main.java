@@ -582,14 +582,17 @@ public class Main {
             System.out.println("╔══════════════════════════════════════════╗");
             System.out.println("║              МАГАЗИН ОДЯГУ               ║");
             System.out.println("╠══════════════════════════════════════════╣");
-            System.out.println("║ 1. Створити новий об'єкт                 ║");
-            System.out.println("║ 2. Вивести всі об'єкти                   ║");
-            System.out.println("║ 3. Завершити роботу                      ║");
+            System.out.println("║ 1. Пошук об'єкта                         ║");
+            System.out.println("║ 2. Створити новий об'єкт                 ║");
+            System.out.println("║ 3. Вивести всі об'єкти                   ║");
+            System.out.println("║ 4. Завершити роботу                      ║");
             System.out.println("╚══════════════════════════════════════════╝");
             System.out.print("Ваш вибір: ");
-            int choice = readNumber(scanner, 1, 3);
+            int choice = readNumber(scanner, 1, 4);
             switch (choice){
                 case 1:
+                    break;
+                case 2:
                     System.out.println("1. Стандартний клас - Одяг");
                     System.out.println("2. Штани");
                     System.out.println("3. Футболка");
@@ -635,7 +638,7 @@ public class Main {
                             break;
                     }
                     break;
-                case 2:
+                case 3:
                     if (clothes.isEmpty()){
                         System.out.println("Помилка! Список порожній!");
                         break;
@@ -645,7 +648,7 @@ public class Main {
                         System.out.println((i+1)+". "+ clothes.get(i));
                     }
                     break;
-                case 3:
+                case 4:
                     if (typeFile==1) saveToFile(clothes, FILE_NAME);
                     else saveToJson(clothes, JSON_FILE_NAME);
                     run = false;
