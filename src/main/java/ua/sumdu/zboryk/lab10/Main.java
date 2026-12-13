@@ -616,7 +616,16 @@ public class Main {
         return found;
     }
 
-
+    static ArrayList<Clothes> searchBySize(ArrayList<Clothes> clothes, ClothingSize size){
+        ArrayList<Clothes> found = new ArrayList<>();
+        for (int i = 0; i < clothes.size(); i += 1){
+            Clothes item = clothes.get(i);
+            if (item.getSize() == size){
+                found.add(item);
+            }
+        }
+        return found;
+    }
 
     static void searchMenu(Scanner scanner, ArrayList<Clothes> clothes) {
         if (clothes.isEmpty()) {
@@ -665,6 +674,13 @@ public class Main {
                     printResults(searchByPrice(clothes, min, max));
                     break;
                 case 4:
+                    System.out.println("Оберіть розмір:");
+                    for (int i = 0; i < ClothingSize.values().length; i += 1) {
+                        System.out.println((i + 1) + ". " + ClothingSize.values()[i]);
+                    }
+                    System.out.print("Ваш вибір: ");
+                    int choice3 = readNumber(scanner, 1, ClothingSize.values().length);
+                    printResults(searchBySize(clothes, ClothingSize.values()[choice3-1]));
                     break;
             }
         }
