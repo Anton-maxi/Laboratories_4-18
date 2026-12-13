@@ -33,6 +33,8 @@ public class Main {
      */
     static final String[] BASE_FIELDS = {"type", "name", "material", "brand", "sexType", "size", "price", "quantity"};
 
+    static final String[] TYPE_NAMES = {"Clothes", "Pants", "Shirts", "Jacket", "Dress"};
+
     /**
      * Зчитує з клавіатури ціле число із заданого діапазону (пункт меню).
      * Запит повторюється, доки введення не стане коректним.
@@ -575,7 +577,16 @@ public class Main {
         return found;
     }
 
-
+    static ArrayList<Clothes> searchByType(ArrayList<Clothes> clothes, String typeName){
+        ArrayList<Clothes> found = new ArrayList<>();
+        for (int i = 0; i < clothes.size(); i += 1){
+            Clothes item = clothes.get(i);
+            if (Objects.equals(typeName, item.getClass().getSimpleName())){
+                found.add(item);
+            }
+        }
+        return found;
+    }
 
 
 
@@ -601,6 +612,15 @@ public class Main {
             }
             switch (choice) {
                 case 1:
+                    System.out.println("Оберіть тип одягу:");
+                    System.out.println("1. Стандартний клас - Одяг");
+                    System.out.println("2. Штани");
+                    System.out.println("3. Футболка");
+                    System.out.println("4. Куртка");
+                    System.out.println("5. Сукня");
+                    System.out.print("Ваш вибір: ");
+                    int choice2 = readNumber(scanner, 1, 5);
+                    printResults(searchByType(clothes, TYPE_NAMES[choice2-1]));
                     break;
                 case 2:
                     System.out.print("Введіть бренд: ");
