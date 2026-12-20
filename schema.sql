@@ -9,5 +9,6 @@ CREATE TABLE clothes (
     price NUMERIC(10, 2),
     has_hood BOOLEAN,
     sleeve_length INTEGER,
-    length NUMERIC(6, 2)
+    length NUMERIC(6, 2),
+    quantity INTEGER NOT NULL CHECK (quantity > 0)
 );
