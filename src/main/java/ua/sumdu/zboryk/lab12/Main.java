@@ -3,6 +3,7 @@ package ua.sumdu.zboryk.lab12;
 import com.google.gson.*;
 
 import java.io.*;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Objects;
 import java.util.Scanner;
@@ -607,7 +608,6 @@ public class Main {
     }
 
 
-
     /**
      * Підменю пошуку: показує критерії (тип, бренд, діапазон ціни, розмір), зчитує значення
      * вибраного критерію, викликає відповідний метод пошуку й виводить результат.
@@ -618,7 +618,7 @@ public class Main {
      * @param store   магазин, у якому виконується пошук
      */
     static void searchMenu(Scanner scanner, Store store) {
-        if (store.size()<=0) {
+        if (store.size() <= 0) {
             System.out.println("Список порожній! Шукати немає серед чого. Спершу створіть об'єкт (пункт 2).");
             return;
         }
@@ -676,12 +676,60 @@ public class Main {
         }
     }
 
+    static void saveToDatabase(Scanner scanner, DatabaseManager db, Clothes item, int quantity) {
+        try {
+            int inDb = db.findQuantity(item);
+            if (inDb == -1) {
+                db.insertClothes(item, quantity);
+                System.out.println("Записано в базу даних: " + item.getName() + " (" + quantity + " шт.)");
+            } else if (inDb == quantity) {
+                System.out.println("Товар " + item.getName() + " вже є в базі з такою самою кількістю (" + inDb + " шт.), пропущено");
+            } else {
+                System.out.println("Товар " + item.getName() + " вже є в базі: там " + inDb + " шт., у вас " + quantity + " шт.");
+                System.out.println("1. Додати (стане " + (inDb + quantity) + " шт.) \n2. Замінити (стане " + quantity + " шт.) \n3. Пропустити");
+                System.out.print("Ваш вибір: ");
+                int choice = readNumber(scanner, 1, 3);
+                switch (choice) {
+                    case 1:
+                        db.updateQuantity(item, inDb + quantity);
+                        System.out.println("Кількість у базі оновлено: " + (inDb + quantity) + " шт.");
+                        break;
+                    case 2:
+                        db.updateQuantity(item, quantity);
+                        System.out.println("Кількість у базі оновлено: " + (quantity) + " шт.");
+                        break;
+                    case 3:
+                        System.out.println("Товар " + item.getName() + " пропущено, у базі лишилось " + inDb + " шт.");
+                        break;
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Помилка бази даних: " + e.getMessage());
+        }
+    }
+
     /**
      * Точка входу: показує меню та виконує вибрані дії, доки користувач не завершить роботу.
      *
      * @param args аргументи командного рядка (не використовуються)
      */
     public static void main(String[] args) {
+        DatabaseManager db = null;
+        if (args.length == 0) {
+            System.out.println("Шлях до файлу конфігурації не передано. Робота без бази даних.");
+        } else {
+            try {
+                db = new DatabaseManager(args[0]);
+                db.checkConnection();
+            } catch (IOException e) {
+                System.out.println("Не вдалося прочитати конфігурацію: " + e.getMessage() + ". Робота без бази даних.");
+                db = null;
+            } catch (SQLException e) {
+                System.out.println("Не вдалося підключитися до бази даних: " + e.getMessage() + ". Робота без бази даних.");
+                db = null;
+            }
+        }
         Scanner scanner = new Scanner(System.in);
         System.out.println("╔══════════════════════════════════════════╗");
         System.out.println("║          ФОРМАТ ФАЙЛУ З ДАНИМИ           ║");
@@ -697,7 +745,17 @@ public class Main {
         } else {
             store = loadFromJson(JSON_FILE_NAME);
         }
-        System.out.println("Завантажено з файлу "+ store.size() +" різних товарів");
+        System.out.println("Завантажено з файлу " + store.size() + " різних товарів");
+        if (db != null) {
+            System.out.println("Записати товари з файлу в базу даних?\n 1.Так\n 2.Ні");
+            System.out.print("Ваш вибір: ");
+            int choice = readNumber(scanner, 1, 2);
+            if (choice == 1) {
+                for (int i = 0; i < store.size(); i++) {
+                    saveToDatabase(scanner, db, store.getClothes(i), store.getQuantity(i));
+                }
+            }
+        }
         boolean run = true;
         while (true) {
             System.out.println("╔══════════════════════════════════════════╗");
@@ -729,50 +787,65 @@ public class Main {
                             Clothes item_cl = new Clothes();
                             basicField(scanner, item_cl, "Одяг", store.size() + 1);
                             System.out.print("Кількість: ");
-                            quantity = readNumber(scanner,1, 10000);
+                            quantity = readNumber(scanner, 1, 10000);
                             if (!isSave(scanner)) break;
                             store.addNewClothes(item_cl, quantity);
+                            if (db != null) {
+                                saveToDatabase(scanner, db, item_cl, quantity);
+                            }
                             break;
                         case 2:
                             Pants item_pan = new Pants();
                             basicField(scanner, item_pan, "Штани", store.size() + 1);
                             readNumberField(scanner, "Довжина штанин (см): ", Double::parseDouble, item_pan::setLength);
                             System.out.print("Кількість: ");
-                            quantity = readNumber(scanner,1, 10000);
+                            quantity = readNumber(scanner, 1, 10000);
                             if (!isSave(scanner)) break;
                             store.addNewClothes(item_pan, quantity);
+                            if (db != null) {
+                                saveToDatabase(scanner, db, item_pan, quantity);
+                            }
                             break;
                         case 3:
                             Shirts item_sh = new Shirts();
                             basicField(scanner, item_sh, "Футболка", store.size() + 1);
                             readNumberField(scanner, "Довжина рукава (см): ", Integer::parseInt, item_sh::setSleeveLength);
                             System.out.print("Кількість: ");
-                            quantity = readNumber(scanner,1, 10000);
+                            quantity = readNumber(scanner, 1, 10000);
                             if (!isSave(scanner)) break;
                             store.addNewClothes(item_sh, quantity);
+                            if (db != null) {
+                                saveToDatabase(scanner, db, item_sh, quantity);
+                            }
                             break;
                         case 4:
                             Jacket item_ja = new Jacket();
                             basicField(scanner, item_ja, "Куртка", store.size() + 1);
                             readBooleanField(scanner, "З капюшоном?: ", item_ja::setHasHood);
                             System.out.print("Кількість: ");
-                            quantity = readNumber(scanner,1, 10000);
+                            quantity = readNumber(scanner, 1, 10000);
                             if (!isSave(scanner)) break;
                             store.addNewClothes(item_ja, quantity);
+                            if (db != null) {
+                                saveToDatabase(scanner, db, item_ja, quantity);
+                            }
                             break;
                         case 5:
                             Dress item_dr = new Dress();
                             basicField(scanner, item_dr, "Сукня", store.size() + 1);
                             readNumberField(scanner, "Довжина сукні (см): ", Integer::parseInt, item_dr::setLength);
                             System.out.print("Кількість: ");
-                            quantity = readNumber(scanner,1, 10000);
+                            quantity = readNumber(scanner, 1, 10000);
                             if (!isSave(scanner)) break;
                             store.addNewClothes(item_dr, quantity);
+                            if (db != null) {
+                                saveToDatabase(scanner, db, item_dr, quantity);
+                            }
                             break;
                     }
                     break;
                 case 3:
-                    if (store.size()<=0) {
+                    if (store.size() <= 0) {
                         System.out.println("Помилка! Список порожній!");
                         break;
                     }
