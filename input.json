@@ -22,13 +22,14 @@
     "type": "Pants"
   },
   {
-    "name": "Шарф",
+    "category": "Шарф",
+    "name": "Теплий",
     "material": "Вовна",
     "brand": "Zara",
     "sexType": "FEMALE",
     "size": "XL",
     "price": 300.0,
     "quantity": 4,
-    "type": "Clothes"
+    "type": "Accessory"
   }
 ]
