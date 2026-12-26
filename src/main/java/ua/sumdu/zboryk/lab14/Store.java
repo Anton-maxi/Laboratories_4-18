@@ -2,6 +2,7 @@ package ua.sumdu.zboryk.lab14;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Objects;
 
 /**
@@ -206,14 +207,15 @@ public class Store {
     }
 
     /**
-     * Повертає товари, відсортовані за природним порядком {@link Clothes#compareTo(Clothes)}.
+     * Повертає товари, відсортовані за правилом, яке задає {@code comparator}.
      * Сортується копія списку: якби сортувався сам {@code clothes}, його індекси
      * перестали б збігатися з індексами в {@code quantities}.
+     * @param comparator правило порівняння двох товарів, не {@code null}
      * @return новий відсортований список (порожній, якщо товарів немає)
      */
-    public ArrayList<Clothes> getSortedClothes() {
+    public ArrayList<Clothes> getSortedClothes(Comparator<Clothes> comparator) {
         ArrayList<Clothes> sorted = new ArrayList<>(clothes);
-        Collections.sort(sorted);
+        Collections.sort(sorted, comparator);
         return sorted;
     }
 }

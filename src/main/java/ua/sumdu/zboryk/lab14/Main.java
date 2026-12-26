@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Scanner;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.Comparator;
 
 /**
  * Консольний драйвер програми: меню для створення об'єктів ієрархії одягу
@@ -792,7 +793,13 @@ public class Main {
                         System.out.println("Помилка! Список порожній!");
                         break;
                     }
-                    ArrayList<Clothes> sorted = store.getSortedClothes();
+                    Comparator<Clothes> comparator = new Comparator<Clothes>() {
+                        @Override
+                        public int compare(Clothes o1, Clothes o2) {
+                            return Double.compare(o1.getPrice(), o2.getPrice());
+                        }
+                    };
+                    ArrayList<Clothes> sorted = store.getSortedClothes(comparator);
                     for (int i = 0; i < sorted.size(); i += 1) {
                         System.out.println((i + 1) + ". " + sorted.get(i));
                         System.out.println("   Кількість у магазині: " + store.getQuantity(sorted.get(i)));
