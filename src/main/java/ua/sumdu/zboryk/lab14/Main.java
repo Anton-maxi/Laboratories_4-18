@@ -611,7 +611,6 @@ public class Main {
     }
 
 
-
     /**
      * Підменю пошуку: показує критерії (тип, бренд, діапазон ціни, розмір), зчитує значення
      * вибраного критерію, викликає відповідний метод пошуку й виводить результат.
@@ -622,7 +621,7 @@ public class Main {
      * @param store   магазин, у якому виконується пошук
      */
     static void searchMenu(Scanner scanner, Store store) {
-        if (store.size()<=0) {
+        if (store.size() <= 0) {
             System.out.println("Список порожній! Шукати немає серед чого. Спершу створіть об'єкт (пункт 2).");
             return;
         }
@@ -681,6 +680,78 @@ public class Main {
     }
 
     /**
+     * Підменю сортування: показує критерії (назва, ціна, розмір, бренд), для вибраного критерію
+     * створює {@link Comparator} як анонімний внутрішній клас, сортує товари й виводить їх.
+     * Повторюється, доки користувач не вибере повернення до головного меню.
+     * Якщо магазин порожній, підменю не відкривається.
+     *
+     * @param scanner сканер, з якого читається введення
+     * @param store   магазин, товари якого сортуються
+     */
+    static void sortMenu(Scanner scanner, Store store) {
+        if (store.size() <= 0) {
+            System.out.println("Помилка! Список порожній!");
+            return;
+        }
+        while (true) {
+            System.out.println("╔══════════════════════════════════════════╗");
+            System.out.println("║       ОБЕРІТЬ КРИТЕРІЙ СОРТУВАННЯ        ║");
+            System.out.println("╠══════════════════════════════════════════╣");
+            System.out.println("║ 1. За назвою (за алфавітом)              ║");
+            System.out.println("║ 2. За ціною (від дешевших)               ║");
+            System.out.println("║ 3. За розміром (від XS до XXL)           ║");
+            System.out.println("║ 4. За брендом (за алфавітом)             ║");
+            System.out.println("║ 0. Повернутися в головне меню            ║");
+            System.out.println("╚══════════════════════════════════════════╝");
+            System.out.print("Ваш вибір: ");
+            int choice = readNumber(scanner, 0, 4);
+            if (choice == 0) {
+                return;
+            }
+            Comparator<Clothes> comparator = null;
+            switch (choice) {
+                case 1:
+                    comparator = new Comparator<Clothes>() {
+                        @Override
+                        public int compare(Clothes o1, Clothes o2) {
+                            return o1.compareTo(o2);
+                        }
+                    };
+                    break;
+                case 2:
+                    comparator = new Comparator<Clothes>() {
+                        @Override
+                        public int compare(Clothes o1, Clothes o2) {
+                            return Double.compare(o1.getPrice(), o2.getPrice());
+                        }
+                    };
+                    break;
+                case 3:
+                    comparator = new Comparator<Clothes>() {
+                        @Override
+                        public int compare(Clothes o1, Clothes o2) {
+                            return o1.getSize().compareTo(o2.getSize());
+                        }
+                    };
+                    break;
+                case 4:
+                    comparator = new Comparator<Clothes>() {
+                        @Override
+                        public int compare(Clothes o1, Clothes o2) {
+                            return o1.getBrand().compareToIgnoreCase(o2.getBrand());
+                        }
+                    };
+                    break;
+            }
+            ArrayList<Clothes> sorted = store.getSortedClothes(comparator);
+            for (int i = 0; i < sorted.size(); i += 1) {
+                System.out.println((i + 1) + ". " + sorted.get(i));
+                System.out.println("   Кількість у магазині: " + store.getQuantity(sorted.get(i)));
+            }
+        }
+    }
+
+    /**
      * Точка входу: показує меню та виконує вибрані дії, доки користувач не завершить роботу.
      *
      * @param args аргументи командного рядка (не використовуються)
@@ -701,7 +772,7 @@ public class Main {
         } else {
             store = loadFromJson(JSON_FILE_NAME);
         }
-        System.out.println("Завантажено з файлу "+ store.size() +" різних товарів");
+        System.out.println("Завантажено з файлу " + store.size() + " різних товарів");
         boolean run = true;
         while (true) {
             System.out.println("╔══════════════════════════════════════════════════════╗");
@@ -735,7 +806,7 @@ public class Main {
                             basicField(scanner, item_pan, "Штани", store.size() + 1);
                             readNumberField(scanner, "Довжина штанин (см): ", Double::parseDouble, item_pan::setLength);
                             System.out.print("Кількість: ");
-                            quantity = readNumber(scanner,1, 10000);
+                            quantity = readNumber(scanner, 1, 10000);
                             if (!isSave(scanner)) break;
                             store.addNewClothes(item_pan, quantity);
                             break;
@@ -744,7 +815,7 @@ public class Main {
                             basicField(scanner, item_sh, "Футболка", store.size() + 1);
                             readNumberField(scanner, "Довжина рукава (см): ", Integer::parseInt, item_sh::setSleeveLength);
                             System.out.print("Кількість: ");
-                            quantity = readNumber(scanner,1, 10000);
+                            quantity = readNumber(scanner, 1, 10000);
                             if (!isSave(scanner)) break;
                             store.addNewClothes(item_sh, quantity);
                             break;
@@ -753,7 +824,7 @@ public class Main {
                             basicField(scanner, item_ja, "Куртка", store.size() + 1);
                             readBooleanField(scanner, "З капюшоном?: ", item_ja::setHasHood);
                             System.out.print("Кількість: ");
-                            quantity = readNumber(scanner,1, 10000);
+                            quantity = readNumber(scanner, 1, 10000);
                             if (!isSave(scanner)) break;
                             store.addNewClothes(item_ja, quantity);
                             break;
@@ -762,7 +833,7 @@ public class Main {
                             basicField(scanner, item_dr, "Сукня", store.size() + 1);
                             readNumberField(scanner, "Довжина сукні (см): ", Integer::parseInt, item_dr::setLength);
                             System.out.print("Кількість: ");
-                            quantity = readNumber(scanner,1, 10000);
+                            quantity = readNumber(scanner, 1, 10000);
                             if (!isSave(scanner)) break;
                             store.addNewClothes(item_dr, quantity);
                             break;
@@ -771,14 +842,14 @@ public class Main {
                             basicField(scanner, item_ac, "Аксесуар", store.size() + 1);
                             readStringField(scanner, "Вид (шарф, шапка, ремінь тощо): ", item_ac::setCategory);
                             System.out.print("Кількість: ");
-                            quantity = readNumber(scanner,1, 10000);
+                            quantity = readNumber(scanner, 1, 10000);
                             if (!isSave(scanner)) break;
                             store.addNewClothes(item_ac, quantity);
                             break;
                     }
                     break;
                 case 3:
-                    if (store.size()<=0) {
+                    if (store.size() <= 0) {
                         System.out.println("Помилка! Список порожній!");
                         break;
                     }
@@ -789,21 +860,7 @@ public class Main {
                     }
                     break;
                 case 4:
-                    if (store.size() <= 0) {
-                        System.out.println("Помилка! Список порожній!");
-                        break;
-                    }
-                    Comparator<Clothes> comparator = new Comparator<Clothes>() {
-                        @Override
-                        public int compare(Clothes o1, Clothes o2) {
-                            return Double.compare(o1.getPrice(), o2.getPrice());
-                        }
-                    };
-                    ArrayList<Clothes> sorted = store.getSortedClothes(comparator);
-                    for (int i = 0; i < sorted.size(); i += 1) {
-                        System.out.println((i + 1) + ". " + sorted.get(i));
-                        System.out.println("   Кількість у магазині: " + store.getQuantity(sorted.get(i)));
-                    }
+                    sortMenu(scanner, store);
                     break;
                 case 5:
                     if (typeFile == 1) saveToFile(store, FILE_NAME);
