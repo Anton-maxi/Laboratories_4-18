@@ -87,6 +87,19 @@ public abstract class Clothes implements Comparable<Clothes>, Identifiable {
     }
 
     /**
+     * Задає унікальний ідентифікатор. Потрібен під час читання з файлу, щоб відновити збережений UUID.
+     *
+     * @param uuid UUID, не {@code null}
+     * @throws InvalidClothesDataException якщо UUID {@code null}
+     */
+    public void setUuid(UUID uuid) {
+        if (uuid == null) {
+            throw new InvalidClothesDataException("UUID не може бути null");
+        }
+        this.uuid = uuid;
+    }
+
+    /**
      * Повертає ціну.
      *
      * @return ціна

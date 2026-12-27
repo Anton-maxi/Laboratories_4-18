@@ -4,8 +4,10 @@ import com.google.gson.*;
 
 import java.io.*;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.Scanner;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.Comparator;
@@ -239,8 +241,8 @@ public class Main {
 
     /**
      * Записує у файл два рядки пояснення формату (починаються з {@code #}), порожній рядок
-     * і по одному рядку на кожен товар магазину: {@link Clothes#toFileString()} і через {@code "; "}
-     * кількість цього товару.
+     * і по одному рядку на кожен товар магазину: {@link Clothes#toFileString()}, а далі через {@code "; "}
+     * кількість цього товару та його UUID.
      * Попередній вміст файлу замінюється. Після успішного запису виводить кількість
      * збережених об'єктів, а в разі помилки введення-виведення виводить повідомлення про неї.
      *
@@ -249,13 +251,13 @@ public class Main {
      */
     static void saveToFile(Store store, String fileName) {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileName))) {
-            writer.write("# Один об'єкт на рядок, поля через \"; \": Тип; Назва; Розмір; Матеріал; Стать; Ціна; Бренд; Власне поле; Кількість.");
+            writer.write("# Один об'єкт на рядок, поля через \"; \": Тип; Назва; Розмір; Матеріал; Стать; Ціна; Бренд; Власне поле; Кількість; UUID.");
             writer.newLine();
             writer.write("# Типи і власне поле: Pants (довжина штанин у см, дробове), Shirts (довжина рукава у см, ціле), Jacket (капюшон: true або false), Dress (довжина у см, ціле), Accessory (вид, текст); розмір XS, S, M, L, XL, XXL; стать Чоловіча, Жіноча або Унісекс; ціна через крапку.");
             writer.newLine();
             writer.newLine();
             for (int i = 0; i < store.size(); i += 1) {
-                writer.write(store.getClothes(i).toFileString() + "; " + store.getQuantity(i));
+                writer.write(store.getClothes(i).toFileString() + "; " + store.getQuantity(i) + "; " + store.getClothes(i).getUuid());
                 writer.newLine();
             }
             System.out.println("Збережено: " + store.size() + " об'єктів!");
@@ -315,8 +317,8 @@ public class Main {
      * Порожні рядки й рядки, що починаються з {@code #}, пропускаються.
      * Рядок із невідомим типом, неправильною кількістю полів, нечисловим чи недопустимим
      * значенням пропускається з повідомленням, у якому вказано номер рядка й причину,
-     * а решта файлу читається далі. Кількість (останнє поле рядка) має бути цілим числом,
-     * більшим за 0. Кожен об'єкт додається через {@link Store#addNewClothes(Clothes, int)},
+     * а решта файлу читається далі. Кількість (дев'яте поле рядка) має бути цілим числом,
+     * більшим за 0. Десяте поле, UUID, необов'язкове: якщо його немає, об'єкт отримує новий UUID. Кожен об'єкт додається через {@link Store#addNewClothes(Clothes, int)},
      * тому однакові товари з різних рядків об'єднуються, а їхні кількості додаються.
      * Якщо файлу немає, повертається порожній магазин.
      *
@@ -341,6 +343,11 @@ public class Main {
                     for (int i = 0; i < itemFiled.length; i += 1) {
                         itemFiled[i] = itemFiled[i].trim();
                     }
+                    UUID uuid = null;
+                    if (itemFiled.length == 10) {
+                        uuid = Store.parseUuid(itemFiled[9]);
+                        itemFiled = Arrays.copyOf(itemFiled, 9);
+                    }
                     int expected = 0;
                     int quantity;
                     switch (itemFiled[0]) {
@@ -362,6 +369,7 @@ public class Main {
                                     Boolean.parseBoolean(itemFiled[7])
                             );
                             quantity = Integer.parseInt(itemFiled[8]);
+                            if (uuid != null) item_ja.setUuid(uuid);
                             res.addNewClothes(item_ja, quantity);
                             break;
                         case "Pants":
@@ -379,6 +387,7 @@ public class Main {
                                     Double.parseDouble(itemFiled[7])
                             );
                             quantity = Integer.parseInt(itemFiled[8]);
+                            if (uuid != null) item_pan.setUuid(uuid);
                             res.addNewClothes(item_pan, quantity);
                             break;
                         case "Shirts":
@@ -396,6 +405,7 @@ public class Main {
                                     Integer.parseInt(itemFiled[7])
                             );
                             quantity = Integer.parseInt(itemFiled[8]);
+                            if (uuid != null) item_sh.setUuid(uuid);
                             res.addNewClothes(item_sh, quantity);
                             break;
                         case "Dress":
@@ -413,6 +423,7 @@ public class Main {
                                     Integer.parseInt(itemFiled[7])
                             );
                             quantity = Integer.parseInt(itemFiled[8]);
+                            if (uuid != null) item_dr.setUuid(uuid);
                             res.addNewClothes(item_dr, quantity);
                             break;
                         case "Accessory":
@@ -430,6 +441,7 @@ public class Main {
                                     itemFiled[7]
                             );
                             quantity = Integer.parseInt(itemFiled[8]);
+                            if (uuid != null) item_ac.setUuid(uuid);
                             res.addNewClothes(item_ac, quantity);
                             break;
                         default:
@@ -488,7 +500,8 @@ public class Main {
      * Елемент масиву, який не є об'єктом, не має обов'язкового поля, має невідомий тип,
      * значення неправильного типу або недопустиме значення, пропускається з повідомленням,
      * у якому вказано номер елемента й причину. Якщо файлу немає або він не є коректним
-     * JSON-масивом, повертається порожній магазин. Кожен об'єкт додається через
+     * JSON-масивом, повертається порожній магазин. Поле {@code uuid} необов'язкове: якщо його немає,
+     * об'єкт отримує новий UUID. Кожен об'єкт додається через
      * {@link Store#addNewClothes(Clothes, int)} з кількістю з поля {@code quantity},
      * тому однакові товари об'єднуються.
      *
@@ -504,6 +517,10 @@ public class Main {
                     JsonObject obj = array.get(i).getAsJsonObject();
                     checkFields(obj, BASE_FIELDS);
                     int quantity = readInt(obj, "quantity");
+                    UUID uuid = null;
+                    if (obj.has("uuid")) {
+                        uuid = Store.parseUuid(obj.get("uuid").getAsString());
+                    }
                     switch (obj.get("type").getAsString()) {
                         case "Jacket":
                             checkFields(obj, new String[]{"hasHood"});
@@ -519,6 +536,7 @@ public class Main {
                                     obj.get("brand").getAsString(),
                                     obj.get("hasHood").getAsBoolean()
                             );
+                            if (uuid != null) item_ja.setUuid(uuid);
                             res.addNewClothes(item_ja, quantity);
                             break;
                         case "Pants":
@@ -532,6 +550,7 @@ public class Main {
                                     obj.get("brand").getAsString(),
                                     obj.get("length").getAsDouble()
                             );
+                            if (uuid != null) item_pan.setUuid(uuid);
                             res.addNewClothes(item_pan, quantity);
                             break;
                         case "Shirts":
@@ -545,6 +564,7 @@ public class Main {
                                     obj.get("brand").getAsString(),
                                     readInt(obj, "sleeveLength")
                             );
+                            if (uuid != null) item_sh.setUuid(uuid);
                             res.addNewClothes(item_sh, quantity);
                             break;
                         case "Dress":
@@ -558,6 +578,7 @@ public class Main {
                                     obj.get("brand").getAsString(),
                                     readInt(obj, "length")
                             );
+                            if (uuid != null) item_dr.setUuid(uuid);
                             res.addNewClothes(item_dr, quantity);
                             break;
                         case "Accessory":
@@ -571,6 +592,7 @@ public class Main {
                                     obj.get("brand").getAsString(),
                                     obj.get("category").getAsString()
                             );
+                            if (uuid != null) item_ac.setUuid(uuid);
                             res.addNewClothes(item_ac, quantity);
                             break;
                         default:

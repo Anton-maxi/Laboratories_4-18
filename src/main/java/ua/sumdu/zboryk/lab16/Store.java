@@ -14,15 +14,22 @@ import java.util.UUID;
  * {@link Clothes#equals(Object)} повертає {@code true}.
  */
 public class Store {
-    /** Назва магазину. */
+    /**
+     * Назва магазину.
+     */
     private String name;
-    /** Товари магазину, кожен лише один раз. */
+    /**
+     * Товари магазину, кожен лише один раз.
+     */
     private ArrayList<Clothes> clothes = new ArrayList<>();
-    /** Кількість кожного товару; індекс збігається з індексом у {@code clothes}. */
+    /**
+     * Кількість кожного товару; індекс збігається з індексом у {@code clothes}.
+     */
     private ArrayList<Integer> quantities = new ArrayList<>();
 
     /**
      * Створює порожній магазин із заданою назвою.
+     *
      * @param name назва магазину, не {@code null} і не порожня
      * @throws InvalidClothesDataException якщо назва некоректна
      */
@@ -33,8 +40,8 @@ public class Store {
     /**
      * Створює порожній магазин із назвою {@code "none"}.
      */
-    public Store(){
-        this.name="none";
+    public Store() {
+        this.name = "none";
     }
 
     /**
@@ -42,58 +49,65 @@ public class Store {
      * Копіювання поверхневе: нові списки містять посилання на ті самі об'єкти одягу, тому
      * додавання товару в один магазин не змінює інший, а зміна полів спільного об'єкта
      * через сетер видна в обох.
+     *
      * @param other магазин, який копіюється, не {@code null}
      * @throws InvalidClothesDataException якщо {@code other} дорівнює {@code null}
      */
-    public Store(Store other){
-        if(other == null) throw new InvalidClothesDataException("Об'єкт для копіювання не може бути null");
+    public Store(Store other) {
+        if (other == null) throw new InvalidClothesDataException("Об'єкт для копіювання не може бути null");
         setName(other.getName());
-        clothes=new ArrayList<>(other.clothes);
-        quantities=new ArrayList<>(other.quantities);
+        clothes = new ArrayList<>(other.clothes);
+        quantities = new ArrayList<>(other.quantities);
     }
 
     /**
      * Повертає назву магазину.
+     *
      * @return назва
      */
     public String getName() {
         return name;
     }
+
     /**
      * Задає назву магазину.
+     *
      * @param name назва, не {@code null} і не порожня
      * @throws InvalidClothesDataException якщо назва некоректна
      */
     public void setName(String name) {
-        if (name==null || name.isEmpty()) throw new InvalidClothesDataException("Ім’я не може бути порожнім!");
+        if (name == null || name.isEmpty()) throw new InvalidClothesDataException("Ім’я не може бути порожнім!");
         this.name = name;
     }
 
     /**
      * Повертає товар за номером у магазині.
+     *
      * @param index номер товару від 0 до {@code size() - 1}
      * @return товар
      * @throws IndexOutOfBoundsException якщо номер виходить за межі
      */
-    public Clothes getClothes(int index){
+    public Clothes getClothes(int index) {
         return this.clothes.get(index);
     }
 
     /**
      * Повертає кількість товару за його номером у магазині.
+     *
      * @param index номер товару від 0 до {@code size() - 1}
      * @return кількість цього товару
      * @throws IndexOutOfBoundsException якщо номер виходить за межі
      */
-    public int getQuantity(int index){
+    public int getQuantity(int index) {
         return this.quantities.get(index);
     }
 
     /**
      * Повертає кількість різних товарів у магазині (а не загальну кількість речей).
+     *
      * @return кількість різних товарів
      */
-    public int size(){
+    public int size() {
         return this.clothes.size();
     }
 
@@ -101,6 +115,7 @@ public class Store {
      * Додає товар у магазин. Якщо такий самий товар (за {@link Clothes#equals(Object)}) уже є,
      * збільшує його кількість на {@code quantity}, інакше додає товар у кінець колекції
      * разом із його кількістю.
+     *
      * @param cl       товар, не {@code null}
      * @param quantity кількість, більша за 0
      * @throws InvalidClothesDataException якщо товар дорівнює {@code null} або кількість не додатна
@@ -109,12 +124,14 @@ public class Store {
         if (cl == null) throw new InvalidClothesDataException("Об'єкта не існує");
         if (quantity <= 0) throw new InvalidClothesDataException("Кількість повинна бути додатною");
         int index = clothes.indexOf(cl);
-        if (index == -1){
+        if (index == -1) {
+            if (searchByUuid(cl.getUuid().toString()) != null) {
+                throw new InvalidClothesDataException("Товар з таким UUID уже є: " + cl.getUuid());
+            }
             clothes.add(cl);
             quantities.add(quantity);
-        }
-        else{
-            quantities.set(index, getQuantity(index)+quantity);
+        } else {
+            quantities.set(index, getQuantity(index) + quantity);
         }
     }
 
@@ -122,7 +139,7 @@ public class Store {
      * Шукає одяг заданого бренду без урахування регістру та пробілів на початку й у кінці.
      * Список {@code clothes} не змінюється: знайдені об'єкти додаються в новий список.
      *
-     * @param brand   бренд для пошуку
+     * @param brand бренд для пошуку
      * @return новий список з усіма знайденими об'єктами (порожній, якщо збігів немає)
      */
     public ArrayList<Clothes> searchByBrand(String brand) {
@@ -158,8 +175,8 @@ public class Store {
      * Шукає одяг, ціна якого лежить у діапазоні від {@code min} до {@code max} включно.
      * Список {@code clothes} не змінюється: знайдені об'єкти додаються в новий список.
      *
-     * @param min     мінімальна ціна
-     * @param max     максимальна ціна
+     * @param min мінімальна ціна
+     * @param max максимальна ціна
      * @return новий список з усіма знайденими об'єктами (порожній, якщо збігів немає)
      */
     public ArrayList<Clothes> searchByPrice(double min, double max) {
@@ -178,7 +195,7 @@ public class Store {
      * бо кожна константа {@link ClothingSize} існує в одному екземплярі.
      * Список {@code clothes} не змінюється: знайдені об'єкти додаються в новий список.
      *
-     * @param size    розмір для пошуку
+     * @param size розмір для пошуку
      * @return новий список з усіма знайденими об'єктами (порожній, якщо збігів немає)
      */
     public ArrayList<Clothes> searchBySize(ClothingSize size) {
@@ -233,15 +250,15 @@ public class Store {
 
     /**
      * Повертає кількість заданого товару в магазині. Товар шукається за {@link Clothes#equals(Object)}.
+     *
      * @param cl товар
      * @return кількість товару або 0, якщо такого товару в магазині немає
      */
-    public int getQuantity(Clothes cl){
+    public int getQuantity(Clothes cl) {
         int index = clothes.indexOf(cl);
-        if (index == -1){
+        if (index == -1) {
             return 0;
-        }
-        else{
+        } else {
             return quantities.get(index);
         }
     }
@@ -250,6 +267,7 @@ public class Store {
      * Повертає товари, відсортовані за правилом, яке задає {@code comparator}.
      * Сортується копія списку: якби сортувався сам {@code clothes}, його індекси
      * перестали б збігатися з індексами в {@code quantities}.
+     *
      * @param comparator правило порівняння двох товарів, не {@code null}
      * @return новий відсортований список (порожній, якщо товарів немає)
      */
