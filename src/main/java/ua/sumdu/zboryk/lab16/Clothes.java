@@ -3,23 +3,31 @@ package ua.sumdu.zboryk.lab16;
 import java.text.Collator;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Одяг із назвою, розміром, матеріалом, статтю, ціною та брендом.
  * Усі значення перевіряються в сетерах, а конструктор із параметрами використовує
  * ті самі сетери, тому правила валідації задані в одному місці.
  */
-public abstract class Clothes implements Comparable<Clothes> {
-    /** Правила порівняння рядків за українським алфавітом (враховують місце літер ґ, є, і, ї). */
+public abstract class Clothes implements Comparable<Clothes>, Identifiable {
+    /**
+     * Правила порівняння рядків за українським алфавітом (враховують місце літер ґ, є, і, ї).
+     */
     private static final Collator UKRAINIAN = Collator.getInstance(Locale.of("uk"));
 
     private String name, material, brand;
     private Gender sexType;
     private ClothingSize size;
     private double price;
+    /**
+     * Унікальний ідентифікатор, створюється автоматично разом з об'єктом.
+     */
+    private UUID uuid = UUID.randomUUID();
 
     /**
      * Створює одяг із перевіркою всіх значень.
+     *
      * @param name     назва, не {@code null} і не порожня
      * @param size     розмір, не {@code null}
      * @param material матеріал, не {@code null} і не порожній
@@ -28,7 +36,7 @@ public abstract class Clothes implements Comparable<Clothes> {
      * @param brand    бренд, не {@code null} і не порожній
      * @throws InvalidClothesDataException якщо будь-яке значення некоректне
      */
-    public Clothes(String name, ClothingSize size, String material, Gender sexType, double price, String brand){
+    public Clothes(String name, ClothingSize size, String material, Gender sexType, double price, String brand) {
         setMaterial(material);
         setBrand(brand);
         setName(name);
@@ -41,7 +49,7 @@ public abstract class Clothes implements Comparable<Clothes> {
      * Створює одяг зі значеннями за замовчуванням: назва, матеріал і бренд мають значення
      * {@code "none"}, стать {@code UNISEX}, розмір {@code M}, а ціна дорівнює 0.
      */
-    public Clothes(){
+    public Clothes() {
         this.material = "none";
         this.name = "none";
         this.price = 0;
@@ -54,11 +62,12 @@ public abstract class Clothes implements Comparable<Clothes> {
      * Конструктор копіювання: створює новий одяг із тими самими значеннями полів.
      * Ціна копіюється напряму, а не через сетер, бо об'єкт за замовчуванням має ціну 0,
      * яку сетер відхилив би.
+     *
      * @param other одяг, який копіюється, не {@code null}
      * @throws InvalidClothesDataException якщо {@code other} дорівнює {@code null}
      */
-    public Clothes(Clothes other){
-        if(other == null) throw new InvalidClothesDataException("Об'єкт для копіювання не може бути null");
+    public Clothes(Clothes other) {
+        if (other == null) throw new InvalidClothesDataException("Об'єкт для копіювання не може бути null");
         setMaterial(other.getMaterial());
         setBrand(other.getBrand());
         setName(other.getName());
@@ -68,7 +77,18 @@ public abstract class Clothes implements Comparable<Clothes> {
     }
 
     /**
+     * Повертає унікальний ідентифікатор одягу.
+     *
+     * @return UUID
+     */
+    @Override
+    public UUID getUuid() {
+        return uuid;
+    }
+
+    /**
      * Повертає ціну.
+     *
      * @return ціна
      */
     public double getPrice() {
@@ -77,6 +97,7 @@ public abstract class Clothes implements Comparable<Clothes> {
 
     /**
      * Повертає матеріал.
+     *
      * @return матеріал
      */
     public String getMaterial() {
@@ -85,6 +106,7 @@ public abstract class Clothes implements Comparable<Clothes> {
 
     /**
      * Повертає назву.
+     *
      * @return назва
      */
     public String getName() {
@@ -93,6 +115,7 @@ public abstract class Clothes implements Comparable<Clothes> {
 
     /**
      * Повертає стать, для якої призначений одяг.
+     *
      * @return стать
      */
     public Gender getSexType() {
@@ -101,6 +124,7 @@ public abstract class Clothes implements Comparable<Clothes> {
 
     /**
      * Повертає розмір.
+     *
      * @return розмір
      */
     public ClothingSize getSize() {
@@ -110,20 +134,24 @@ public abstract class Clothes implements Comparable<Clothes> {
 
     /**
      * Повертає бренд.
+     *
      * @return бренд
      */
-    public String getBrand() { return brand; }
+    public String getBrand() {
+        return brand;
+    }
 
     /**
      * Задає матеріал.
+     *
      * @param material матеріал, не {@code null}, не порожній і без символу {@code ;}
      * @throws InvalidClothesDataException якщо матеріал {@code null}, порожній або містить символ {@code ;}
      */
     public void setMaterial(String material) {
-        if(material == null || material.trim().isEmpty()){
+        if (material == null || material.trim().isEmpty()) {
             throw new InvalidClothesDataException("Матеріал не може бути порожнім");
         }
-        if(material.contains(";")){
+        if (material.contains(";")) {
             throw new InvalidClothesDataException("Назва матеріалу не може містити символ \";\"");
         }
         this.material = material;
@@ -131,14 +159,15 @@ public abstract class Clothes implements Comparable<Clothes> {
 
     /**
      * Задає назву.
+     *
      * @param name назва, не {@code null}, не порожня і без символу {@code ;}
      * @throws InvalidClothesDataException якщо назва {@code null}, порожня або містить символ {@code ;}
      */
     public void setName(String name) {
-        if (name == null || name.trim().isEmpty()){
+        if (name == null || name.trim().isEmpty()) {
             throw new InvalidClothesDataException("Назва не може бути порожньою");
         }
-        if(name.contains(";")){
+        if (name.contains(";")) {
             throw new InvalidClothesDataException("Назва не може містити символ \";\"");
         }
         this.name = name;
@@ -146,11 +175,12 @@ public abstract class Clothes implements Comparable<Clothes> {
 
     /**
      * Задає ціну.
+     *
      * @param price ціна, більша за 0
      * @throws InvalidClothesDataException якщо ціна не більша за 0 або не є числом
      */
     public void setPrice(double price) {
-        if (price<=0 || Double.isNaN(price)){
+        if (price <= 0 || Double.isNaN(price)) {
             throw new InvalidClothesDataException("Ціна має бути більшою за 0");
         }
         this.price = price;
@@ -158,6 +188,7 @@ public abstract class Clothes implements Comparable<Clothes> {
 
     /**
      * Задає стать.
+     *
      * @param sexType стать, не {@code null}
      * @throws InvalidClothesDataException якщо стать {@code null}
      */
@@ -170,11 +201,12 @@ public abstract class Clothes implements Comparable<Clothes> {
 
     /**
      * Задає розмір.
+     *
      * @param size розмір, не {@code null}
      * @throws InvalidClothesDataException якщо розмір {@code null}
      */
     public void setSize(ClothingSize size) {
-        if(size == null){
+        if (size == null) {
             throw new InvalidClothesDataException("Розмір має бути вибраний");
         }
         this.size = size;
@@ -182,14 +214,15 @@ public abstract class Clothes implements Comparable<Clothes> {
 
     /**
      * Задає бренд.
+     *
      * @param brand бренд, не {@code null}, не порожній і без символу {@code ;}
      * @throws InvalidClothesDataException якщо бренд {@code null}, порожній або містить символ {@code ;}
      */
     public void setBrand(String brand) {
-        if (brand == null || brand.trim().isEmpty()){
+        if (brand == null || brand.trim().isEmpty()) {
             throw new InvalidClothesDataException("Бренд не може бути порожнім");
         }
-        if(brand.contains(";")){
+        if (brand.contains(";")) {
             throw new InvalidClothesDataException("Назва бренду не може містити символ \";\"");
         }
         this.brand = brand;
@@ -197,11 +230,12 @@ public abstract class Clothes implements Comparable<Clothes> {
 
     /**
      * Повертає текстове подання об'єкта з усіма полями.
+     *
      * @return рядок із назвою, матеріалом, статтю, розміром, ціною і брендом
      */
     @Override
     public String toString() {
-        return getClass().getSimpleName()+": "+"\nname='"+name+"'\nmaterial='"+material+"'\nsexType='"+sexType.getDisplayName()+"'\nsize='"+size.getDisplayName()+"'\nprice='"+price+"'\nbrand='"+brand+"'";
+        return getClass().getSimpleName() + ": " + "\nuuid='" + uuid + "'\nname='" + name + "'\nmaterial='" + material + "'\nsexType='" + sexType.getDisplayName() + "'\nsize='" + size.getDisplayName() + "'\nprice='" + price + "'\nbrand='" + brand + "'";
     }
 
     /**
@@ -210,24 +244,27 @@ public abstract class Clothes implements Comparable<Clothes> {
      * методом {@link Main#loadFromFile(String)}.
      * Кількості в рядку немає: це дані магазину, а не одягу, тому її дописує в кінець рядка
      * {@link Main#saveToFile(Store, String)}.
+     *
      * @return рядок у форматі {@code Тип; Назва; Розмір; Матеріал; Стать; Ціна; Бренд}
      */
-    public String toFileString(){
-        return getClass().getSimpleName()+"; "+name+"; "+ size.getDisplayName()+ "; "+ material+"; "+ sexType.getDisplayName()+"; "+price+"; "+brand;
+    public String toFileString() {
+        return getClass().getSimpleName() + "; " + name + "; " + size.getDisplayName() + "; " + material + "; " + sexType.getDisplayName() + "; " + price + "; " + brand;
     }
 
     /**
      * Порівнює одяг за значеннями всіх полів. За цим методом {@link Store} визначає,
      * чи товар уже є в магазині.
+     *
      * @param obj об'єкт для порівняння
      * @return {@code true}, якщо {@code obj} є одягом з однаковими значеннями всіх полів
      */
     @Override
     public boolean equals(Object obj) {
-        if (this==obj) return true;
-        if (obj==null || getClass() != obj.getClass()) return false;
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
         Clothes clothes = (Clothes) obj;
-        if (Objects.equals(name, clothes.name) && Objects.equals(material, clothes.material) && Objects.equals(sexType, clothes.sexType) && Objects.equals(size, clothes.size) && Double.compare(price, clothes.price) == 0 && Objects.equals(brand, clothes.brand)) return true;
+        if (Objects.equals(name, clothes.name) && Objects.equals(material, clothes.material) && Objects.equals(sexType, clothes.sexType) && Objects.equals(size, clothes.size) && Double.compare(price, clothes.price) == 0 && Objects.equals(brand, clothes.brand))
+            return true;
         return false;
     }
 
@@ -236,6 +273,7 @@ public abstract class Clothes implements Comparable<Clothes> {
      * сортування для всіх нащадків. Якщо назви однакові, повертає 0, і стабільне сортування
      * лишає такі товари в тому порядку, в якому вони були в списку. На відміну від
      * {@link #equals(Object)}, решта полів не порівнюється.
+     *
      * @param other одяг для порівняння, не {@code null}
      * @return від'ємне число, 0 або додатне число, якщо назва цього об'єкта стоїть
      * відповідно раніше, на тому самому місці або пізніше за назву {@code other}
