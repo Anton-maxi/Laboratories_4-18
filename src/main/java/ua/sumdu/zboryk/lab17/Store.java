@@ -136,6 +136,46 @@ public class Store {
     }
 
     /**
+     * Замінює товар у магазині новим об'єктом. Товар шукається за {@link Clothes#equals(Object)}.
+     * Новий об'єкт стає на місце старого, отримує його UUID, а кількість товару не змінюється.
+     *
+     * @param existingObject товар, який потрібно змінити
+     * @param newObject      об'єкт з новими даними, не {@code null}
+     * @return {@code true}, якщо оновлення виконано, або {@code false}, якщо товар не знайдено
+     * @throws InvalidClothesDataException якщо новий об'єкт {@code null} або такий самий товар уже є в магазині
+     */
+    public boolean update(Clothes existingObject, Clothes newObject) {
+        if (newObject == null) throw new InvalidClothesDataException("Новий об'єкт не може бути null");
+        int index = clothes.indexOf(existingObject);
+        if (index == -1) {
+            return false;
+        }
+        int sameIndex = clothes.indexOf(newObject);
+        if (sameIndex != -1 && sameIndex != index) {
+            throw new InvalidClothesDataException("Такий самий товар уже є в магазині");
+        }
+        newObject.setUuid(clothes.get(index).getUuid());
+        clothes.set(index, newObject);
+        return true;
+    }
+
+    /**
+     * Видаляє товар з магазину разом з його кількістю. Товар шукається за {@link Clothes#equals(Object)}.
+     *
+     * @param existingObject товар, який потрібно видалити
+     * @return {@code true}, якщо видалення виконано, або {@code false}, якщо товар не знайдено
+     */
+    public boolean delete(Clothes existingObject) {
+        int index = clothes.indexOf(existingObject);
+        if (index == -1) {
+            return false;
+        }
+        clothes.remove(index);
+        quantities.remove(index);
+        return true;
+    }
+
+    /**
      * Шукає одяг заданого бренду без урахування регістру та пробілів на початку й у кінці.
      * Список {@code clothes} не змінюється: знайдені об'єкти додаються в новий список.
      *
