@@ -720,12 +720,7 @@ public class Main {
                     };
                     break;
                 case 2:
-                    comparator = new Comparator<Clothes>() {
-                        @Override
-                        public int compare(Clothes o1, Clothes o2) {
-                            return Double.compare(o1.getPrice(), o2.getPrice());
-                        }
-                    };
+                    comparator = (o1, o2) -> Double.compare(o1.getPrice(), o2.getPrice());
                     break;
                 case 3:
                     comparator = new Comparator<Clothes>() {
