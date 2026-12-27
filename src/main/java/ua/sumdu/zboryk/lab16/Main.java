@@ -634,11 +634,12 @@ public class Main {
             System.out.println("║ 2. За брендом                            ║");
             System.out.println("║ 3. За діапазоном ціни                    ║");
             System.out.println("║ 4. За розміром                           ║");
-            System.out.println("║ 5. Повернутися до головного меню         ║");
+            System.out.println("║ 5. За UUID                               ║");
+            System.out.println("║ 6. Повернутися до головного меню         ║");
             System.out.println("╚══════════════════════════════════════════╝");
             System.out.print("Ваш вибір: ");
-            int choice = readNumber(scanner, 1, 5);
-            if (choice == 5) {
+            int choice = readNumber(scanner, 1, 6);
+            if (choice == 6) {
                 return;
             }
             switch (choice) {
@@ -675,6 +676,21 @@ public class Main {
                     System.out.print("Ваш вибір: ");
                     int choice3 = readNumber(scanner, 1, ClothingSize.values().length);
                     printResults(store, store.searchBySize(ClothingSize.values()[choice3 - 1]));
+                    break;
+                case 5:
+                    System.out.print("Введіть UUID: ");
+                    String uuidText = scanner.nextLine();
+                    try {
+                        Clothes item = store.searchByUuid(uuidText);
+                        if (item == null) {
+                            System.out.println("Об'єкт з таким UUID не знайдено.");
+                        } else {
+                            System.out.println("Знайдено: " + item);
+                            System.out.println("   Кількість у магазині: " + store.getQuantity(item));
+                        }
+                    } catch (InvalidClothesDataException e) {
+                        System.out.println("Помилка! " + e.getMessage());
+                    }
                     break;
             }
         }

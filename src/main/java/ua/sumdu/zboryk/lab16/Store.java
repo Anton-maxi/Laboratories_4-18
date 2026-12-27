@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Objects;
+import java.util.UUID;
 
 /**
  * Магазин одягу: зберігає товари в колекції {@link ArrayList} і кількість кожного товару
@@ -189,6 +190,45 @@ public class Store {
             }
         }
         return found;
+    }
+
+    /**
+     * Перетворює текст на UUID. Пробіли на початку й у кінці ігноруються.
+     *
+     * @param text текст з UUID, не {@code null}
+     * @return UUID
+     * @throws InvalidClothesDataException якщо текст не є UUID у повному форматі
+     */
+    public static UUID parseUuid(String text) {
+        String value = text.trim();
+        UUID uuid;
+        try {
+            uuid = UUID.fromString(value);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidClothesDataException("Некоректний формат UUID: " + value);
+        }
+        if (!uuid.toString().equalsIgnoreCase(value)) {
+            throw new InvalidClothesDataException("Некоректний формат UUID: " + value);
+        }
+        return uuid;
+    }
+
+    /**
+     * Шукає одяг за унікальним ідентифікатором.
+     *
+     * @param text UUID у вигляді тексту
+     * @return знайдений об'єкт або {@code null}, якщо такого UUID у магазині немає
+     * @throws InvalidClothesDataException якщо текст не є коректним UUID
+     */
+    public Clothes searchByUuid(String text) {
+        UUID uuid = parseUuid(text);
+        for (int i = 0; i < clothes.size(); i += 1) {
+            Clothes item = clothes.get(i);
+            if (item.getUuid().equals(uuid)) {
+                return item;
+            }
+        }
+        return null;
     }
 
     /**
