@@ -848,6 +848,105 @@ public class Main {
     }
 
     /**
+     * Зчитує нове значення власного поля нащадка: довжину штанин, довжину рукава, капюшон,
+     * довжину сукні або вид аксесуара.
+     *
+     * @param scanner сканер, з якого читається введення
+     * @param item    об'єкт, якому задається нове значення
+     */
+    static void readOwnField(Scanner scanner, Clothes item) {
+        switch (item.getClass().getSimpleName()) {
+            case "Pants":
+                Pants pants = (Pants) item;
+                readNumberField(scanner, "Довжина штанин (см): ", Double::parseDouble, pants::setLength);
+                break;
+            case "Shirts":
+                Shirts shirts = (Shirts) item;
+                readNumberField(scanner, "Довжина рукава (см): ", Integer::parseInt, shirts::setSleeveLength);
+                break;
+            case "Jacket":
+                Jacket jacket = (Jacket) item;
+                readBooleanField(scanner, "З капюшоном?: ", jacket::setHasHood);
+                break;
+            case "Dress":
+                Dress dress = (Dress) item;
+                readNumberField(scanner, "Довжина сукні (см): ", Integer::parseInt, dress::setLength);
+                break;
+            case "Accessory":
+                Accessory accessory = (Accessory) item;
+                readStringField(scanner, "Вид (шарф, шапка, ремінь тощо): ", accessory::setCategory);
+                break;
+        }
+    }
+
+    /**
+     * Модифікація товару: користувач обирає товар і атрибут, вводить нове значення й отримує
+     * повідомлення про результат. Змінюється копія товару, а в магазині її ставить на місце старого
+     * метод {@link Store#update(Clothes, Clothes)}. Якщо магазин порожній, вибір не пропонується.
+     *
+     * @param scanner сканер, з якого читається введення
+     * @param store   магазин, у якому змінюється товар
+     */
+    static void updateMenu(Scanner scanner, Store store) {
+        if (store.size() <= 0) {
+            System.out.println("Список порожній! Змінювати немає чого.");
+            return;
+        }
+        Clothes item = chooseClothes(scanner, store);
+        if (item == null) {
+            return;
+        }
+        System.out.println("Обрано: " + item);
+        System.out.println("Що змінити?");
+        System.out.println("1. Назва");
+        System.out.println("2. Матеріал");
+        System.out.println("3. Розмір");
+        System.out.println("4. Стать");
+        System.out.println("5. Бренд");
+        System.out.println("6. Ціна");
+        System.out.println("7. Власне поле (довжина, капюшон або вид)");
+        System.out.println("0. Скасувати");
+        System.out.print("Ваш вибір: ");
+        int field = readNumber(scanner, 0, 7);
+        Clothes edited = item.copy();
+        switch (field) {
+            case 0:
+                System.out.println("Операцію скасовано.");
+                return;
+            case 1:
+                readStringField(scanner, "Нова назва: ", edited::setName);
+                break;
+            case 2:
+                readStringField(scanner, "Новий матеріал: ", edited::setMaterial);
+                break;
+            case 3:
+                readEnumField(scanner, "Новий розмір:", ClothingSize.values(), edited::setSize);
+                break;
+            case 4:
+                readEnumField(scanner, "Нова стать:", Gender.values(), edited::setSexType);
+                break;
+            case 5:
+                readStringField(scanner, "Новий бренд: ", edited::setBrand);
+                break;
+            case 6:
+                readNumberField(scanner, "Нова ціна (через крапку): ", Double::parseDouble, edited::setPrice);
+                break;
+            case 7:
+                readOwnField(scanner, edited);
+                break;
+        }
+        try {
+            if (store.update(item, edited)) {
+                System.out.println("Об'єкт оновлено: " + edited);
+            } else {
+                System.out.println("Об'єкт не знайдено, оновлення не виконано.");
+            }
+        } catch (InvalidClothesDataException e) {
+            System.out.println("Помилка! " + e.getMessage());
+        }
+    }
+
+    /**
      * Точка входу: показує меню та виконує вибрані дії, доки користувач не завершить роботу.
      *
      * @param args аргументи командного рядка (не використовуються)
@@ -947,6 +1046,7 @@ public class Main {
                     }
                     break;
                 case 3:
+                    updateMenu(scanner, store);
                     break;
                 case 4:
                     deleteMenu(scanner, store);
