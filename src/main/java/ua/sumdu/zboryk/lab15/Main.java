@@ -712,31 +712,16 @@ public class Main {
             Comparator<Clothes> comparator = null;
             switch (choice) {
                 case 1:
-                    comparator = new Comparator<Clothes>() {
-                        @Override
-                        public int compare(Clothes o1, Clothes o2) {
-                            return o1.compareTo(o2);
-                        }
-                    };
+                    comparator = (o1, o2) -> o1.compareTo(o2);
                     break;
                 case 2:
                     comparator = (o1, o2) -> Double.compare(o1.getPrice(), o2.getPrice());
                     break;
                 case 3:
-                    comparator = new Comparator<Clothes>() {
-                        @Override
-                        public int compare(Clothes o1, Clothes o2) {
-                            return o1.getSize().compareTo(o2.getSize());
-                        }
-                    };
+                    comparator = (o1, o2) -> o1.getSize().compareTo(o2.getSize());
                     break;
                 case 4:
-                    comparator = new Comparator<Clothes>() {
-                        @Override
-                        public int compare(Clothes o1, Clothes o2) {
-                            return o1.getBrand().compareToIgnoreCase(o2.getBrand());
-                        }
-                    };
+                    comparator = (o1, o2) -> o1.getBrand().compareToIgnoreCase(o2.getBrand());
                     break;
             }
             ArrayList<Clothes> sorted = store.getSortedClothes(comparator);
