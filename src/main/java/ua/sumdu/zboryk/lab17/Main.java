@@ -771,6 +771,83 @@ public class Main {
     }
 
     /**
+     * Дає користувачу обрати товар: за номером зі списку або за UUID.
+     * Некоректний або відсутній UUID повідомляється користувачу.
+     *
+     * @param scanner сканер, з якого читається введення
+     * @param store   магазин, з якого обирається товар
+     * @return обраний товар або {@code null}, якщо товар не знайдено чи вибір скасовано
+     */
+    static Clothes chooseClothes(Scanner scanner, Store store) {
+        System.out.println("Як обрати об'єкт?");
+        System.out.println("1. За номером зі списку");
+        System.out.println("2. За UUID");
+        System.out.println("0. Скасувати");
+        System.out.print("Ваш вибір: ");
+        int way = readNumber(scanner, 0, 2);
+        if (way == 0) {
+            System.out.println("Операцію скасовано.");
+            return null;
+        }
+        if (way == 2) {
+            System.out.print("Введіть UUID: ");
+            String uuidText = scanner.nextLine();
+            try {
+                Clothes item = store.searchByUuid(uuidText);
+                if (item == null) {
+                    System.out.println("Об'єкт з таким UUID не знайдено.");
+                }
+                return item;
+            } catch (InvalidClothesDataException e) {
+                System.out.println("Помилка! " + e.getMessage());
+                return null;
+            }
+        }
+        for (int i = 0; i < store.size(); i += 1) {
+            System.out.println((i + 1) + ". " + store.getClothes(i).getShortInfo());
+        }
+        System.out.print("Номер об'єкта (0 - скасувати): ");
+        int number = readNumber(scanner, 0, store.size());
+        if (number == 0) {
+            System.out.println("Операцію скасовано.");
+            return null;
+        }
+        return store.getClothes(number - 1);
+    }
+
+    /**
+     * Видалення товару: користувач обирає товар, підтверджує дію й отримує повідомлення про результат.
+     * Сам товар видаляє метод {@link Store#delete(Clothes)}. Якщо магазин порожній, вибір не пропонується.
+     *
+     * @param scanner сканер, з якого читається введення
+     * @param store   магазин, з якого видаляється товар
+     */
+    static void deleteMenu(Scanner scanner, Store store) {
+        if (store.size() <= 0) {
+            System.out.println("Список порожній! Видаляти немає чого.");
+            return;
+        }
+        Clothes item = chooseClothes(scanner, store);
+        if (item == null) {
+            return;
+        }
+        System.out.println("Обрано: " + item);
+        System.out.println("Видалити цей об'єкт?");
+        System.out.println("1. Так");
+        System.out.println("2. Ні");
+        System.out.print("Ваш вибір: ");
+        if (readNumber(scanner, 1, 2) == 2) {
+            System.out.println("Операцію скасовано.");
+            return;
+        }
+        if (store.delete(item)) {
+            System.out.println("Об'єкт видалено. Залишилось різних товарів: " + store.size());
+        } else {
+            System.out.println("Об'єкт не знайдено, видалення не виконано.");
+        }
+    }
+
+    /**
      * Точка входу: показує меню та виконує вибрані дії, доки користувач не завершить роботу.
      *
      * @param args аргументи командного рядка (не використовуються)
@@ -799,12 +876,14 @@ public class Main {
             System.out.println("╠══════════════════════════════════════════════════════╣");
             System.out.println("║ 1. Пошук об'єкта                                     ║");
             System.out.println("║ 2. Створити новий об'єкт                             ║");
-            System.out.println("║ 3. Вивести всі об'єкти                               ║");
-            System.out.println("║ 4. Вивести відсортовану інформацію про всі об'єкти   ║");
-            System.out.println("║ 5. Завершити роботу                                  ║");
+            System.out.println("║ 3. Модифікувати об'єкт                               ║");
+            System.out.println("║ 4. Видалити об'єкт                                   ║");
+            System.out.println("║ 5. Вивести всі об'єкти                               ║");
+            System.out.println("║ 6. Вивести відсортовану інформацію про всі об'єкти   ║");
+            System.out.println("║ 7. Завершити роботу                                  ║");
             System.out.println("╚══════════════════════════════════════════════════════╝");
             System.out.print("Ваш вибір: ");
-            int choice = readNumber(scanner, 1, 5);
+            int choice = readNumber(scanner, 1, 7);
             switch (choice) {
                 case 1:
                     searchMenu(scanner, store);
@@ -868,6 +947,11 @@ public class Main {
                     }
                     break;
                 case 3:
+                    break;
+                case 4:
+                    deleteMenu(scanner, store);
+                    break;
+                case 5:
                     if (store.size() <= 0) {
                         System.out.println("Помилка! Список порожній!");
                         break;
@@ -878,10 +962,10 @@ public class Main {
                         System.out.println("   Кількість у магазині: " + store.getQuantity(i));
                     }
                     break;
-                case 4:
+                case 6:
                     sortMenu(scanner, store);
                     break;
-                case 5:
+                case 7:
                     if (typeFile == 1) saveToFile(store, FILE_NAME);
                     else saveToJson(store, JSON_FILE_NAME);
                     run = false;
