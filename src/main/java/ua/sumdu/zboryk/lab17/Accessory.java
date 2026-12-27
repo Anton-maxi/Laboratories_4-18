@@ -58,6 +58,15 @@ public class Accessory extends Clothes {
     }
 
     /**
+     * Створює новий аксесуар з тими самими значеннями полів.
+     * @return копія з новим UUID
+     */
+    @Override
+    public Clothes copy() {
+        return new Accessory(getName(), getSize(), getMaterial(), getSexType(), getPrice(), getBrand(), getCategory());
+    }
+
+    /**
      * Повертає текстове подання аксесуара: усі поля одягу та вид.
      * @return рядок із типом, базовими полями й видом аксесуара
      */

@@ -261,6 +261,13 @@ public abstract class Clothes implements Comparable<Clothes>, Identifiable {
     }
 
     /**
+     * Створює новий об'єкт того самого типу з тими самими значеннями полів.
+     *
+     * @return копія з новим UUID
+     */
+    public abstract Clothes copy();
+
+    /**
      * Повертає рядок для збереження у файл: тип і всі поля через {@code "; "}.
      * Розмір і стать записуються назвами для виведення, тому рядок можна прочитати назад
      * методом {@link Main#loadFromFile(String)}.

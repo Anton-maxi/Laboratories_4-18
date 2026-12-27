@@ -56,6 +56,15 @@ public class Dress extends Clothes {
     }
 
     /**
+     * Створює нову сукню з тими самими значеннями полів.
+     * @return копія з новим UUID
+     */
+    @Override
+    public Clothes copy() {
+        return new Dress(getName(), getSize(), getMaterial(), getSexType(), getPrice(), getBrand(), getLength());
+    }
+
+    /**
      * Повертає текстове подання сукні: усі поля одягу та довжину.
      * @return рядок із типом, базовими полями й довжиною
      */

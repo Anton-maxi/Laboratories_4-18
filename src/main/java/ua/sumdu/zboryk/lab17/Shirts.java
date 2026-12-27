@@ -55,6 +55,15 @@ public class Shirts extends Clothes {
     }
 
     /**
+     * Створює нову футболку з тими самими значеннями полів.
+     * @return копія з новим UUID
+     */
+    @Override
+    public Clothes copy() {
+        return new Shirts(getName(), getSize(), getMaterial(), getSexType(), getPrice(), getBrand(), getSleeveLength());
+    }
+
+    /**
      * Повертає текстове подання футболки: усі поля одягу та довжину рукава.
      * @return рядок із типом, базовими полями й довжиною рукава
      */

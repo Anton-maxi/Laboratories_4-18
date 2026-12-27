@@ -49,6 +49,15 @@ public class Jacket extends Clothes {
     }
 
     /**
+     * Створює нову куртку з тими самими значеннями полів.
+     * @return копія з новим UUID
+     */
+    @Override
+    public Clothes copy() {
+        return new Jacket(getName(), getSize(), getMaterial(), getSexType(), getPrice(), getBrand(), isHasHood());
+    }
+
+    /**
      * Повертає текстове подання куртки: усі поля одягу та наявність капюшона.
      * @return рядок із типом, базовими полями й наявністю капюшона
      */

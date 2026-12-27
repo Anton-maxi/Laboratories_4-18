@@ -53,6 +53,15 @@ public class Pants extends Clothes {
     }
 
     /**
+     * Створює нові штани з тими самими значеннями полів.
+     * @return копія з новим UUID
+     */
+    @Override
+    public Clothes copy() {
+        return new Pants(getName(), getSize(), getMaterial(), getSexType(), getPrice(), getBrand(), getLength());
+    }
+
+    /**
      * Повертає текстове подання штанів: усі поля одягу та довжину штанин.
      * @return рядок із типом, базовими полями й довжиною штанин
      */
