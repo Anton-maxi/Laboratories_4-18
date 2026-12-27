@@ -11,6 +11,8 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import ua.sumdu.zboryk.lab16.*;
+import javafx.scene.control.TextArea;
+import javafx.scene.layout.HBox;
 
 /**
  * Графічний інтерфейс магазину одягу.
@@ -29,6 +31,9 @@ public class MainApp extends Application {
     private TextField quantityField = new TextField();
     private Label extraLabel = new Label();
     private Label message = new Label();
+    private TextArea listArea = new TextArea();
+    private TextField uuidField = new TextField();
+    private TextArea detailsArea = new TextArea();
 
     /**
      * Створює вміст вікна і показує його.
@@ -37,7 +42,9 @@ public class MainApp extends Application {
      */
     @Override
     public void start(Stage stage) {
-        VBox root = createForm();
+        VBox form = createForm();
+        form.setPrefWidth(320);
+        HBox root = new HBox(20, form, createViewer());
         root.setPadding(new Insets(15));
 
         Scene scene = new Scene(root, 900, 600);
@@ -78,6 +85,50 @@ public class MainApp extends Application {
         addButton.setOnAction(e -> addClothes());
         message.setWrapText(true);
         return new VBox(10, new Label("Новий товар"), grid, addButton, message);
+    }
+
+    /**
+     * Створює блок зі списком усіх товарів і пошуком за UUID.
+     *
+     * @return блок зі списком, полем пошуку і результатом
+     */
+    private VBox createViewer() {
+        listArea.setEditable(false);
+        detailsArea.setEditable(false);
+        listArea.setPrefWidth(520);
+        uuidField.setPrefWidth(300);
+
+        Button searchButton = new Button("Знайти");
+        searchButton.setOnAction(e -> searchClothes());
+        HBox searchRow = new HBox(10, new Label("UUID:"), uuidField, searchButton);
+        return new VBox(10, new Label("Усі товари"), listArea, searchRow, new Label("Результат пошуку"), detailsArea);
+    }
+
+    /**
+     * Оновлює короткий список товарів: тип, назва і UUID кожного.
+     */
+    private void updateList() {
+        String text = "";
+        for (int i = 0; i < store.size(); i += 1) {
+            text += (i + 1) + ". " + store.getClothes(i).getShortInfo() + "\n";
+        }
+        listArea.setText(text);
+    }
+
+    /**
+     * Шукає товар за введеним UUID і показує повну інформацію або повідомлення.
+     */
+    private void searchClothes() {
+        try {
+            Clothes item = store.searchByUuid(uuidField.getText());
+            if (item == null) {
+                detailsArea.setText("Об'єкт з таким UUID не знайдено.");
+            } else {
+                detailsArea.setText(item + "\nКількість у магазині: " + store.getQuantity(item));
+            }
+        } catch (InvalidClothesDataException e) {
+            detailsArea.setText("Помилка! " + e.getMessage());
+        }
     }
 
     /**
@@ -147,6 +198,7 @@ public class MainApp extends Application {
             }
             int oldSize = store.size();
             store.addNewClothes(item, quantity);
+            updateList();
             if (store.size() == oldSize) {
                 message.setText("Такий товар уже є, його кількість збільшено.");
             } else {

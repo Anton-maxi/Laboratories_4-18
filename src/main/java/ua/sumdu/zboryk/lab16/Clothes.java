@@ -252,6 +252,15 @@ public abstract class Clothes implements Comparable<Clothes>, Identifiable {
     }
 
     /**
+     * Повертає короткий опис: тип, назву і UUID.
+     *
+     * @return рядок у форматі {@code Pants: Джинси | UUID: ...}
+     */
+    public String getShortInfo() {
+        return getClass().getSimpleName() + ": " + name + " | UUID: " + uuid;
+    }
+
+    /**
      * Повертає рядок для збереження у файл: тип і всі поля через {@code "; "}.
      * Розмір і стать записуються назвами для виведення, тому рядок можна прочитати назад
      * методом {@link Main#loadFromFile(String)}.
